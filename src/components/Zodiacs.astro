@@ -11,29 +11,27 @@ const getImageName = (slug) => {
 };
 ---
 
-<section class="signs">
+<section class="zodiac">
     <div class="container">
-        <h2 class="h1">Ваш знак зодиака</h2>
-        <div class="signs__grid">
+        <div class="heading">
+            <p class="pre-title">Твой знак зодиака</p>
+            <h2 class="h1">Узнай всё о своей судьбе в звёздах</h2>
+        </div>
+        <div class="zodiac__wrapper">
+            
             {zodiacs.map((sign) => (
-                <a href={`/zodiac/${sign.slug}/`}>
-                    <img src={`/assets/img/${getImageName(sign.slug)}_2x.png`} alt="" loading="lazy" />
-                    <strong>{sign.name}</strong>
-                    <span>{sign.dates}</span>
+                <a href={`/zodiac/${sign.slug}/`} class="zodiac__item">
+                    <img 
+                        src="/assets/img/1px.png" 
+                        data-src={`/assets/img/${getImageName(sign.slug)}.png`}
+                        data-srcset={`/assets/img/${getImageName(sign.slug)}_2x.png 2x`}
+                        alt={sign.name} 
+                        class="icon"
+                    >
+                    <h5 class="title">{sign.name}</h5>
                 </a>
             ))}
+
         </div>
     </div>
 </section>
-
-<style>
-.signs { padding: clamp(48px, 7vw, 96px) 0; background: var(--rose); }
-.signs__grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-top: 32px; }
-.signs__grid a { display: flex; flex-direction: column; align-items: center; padding: 22px 8px 18px; border-radius: 24px; text-align: center; transition: background-color .2s; }
-.signs__grid a:hover { background: #fff; }
-.signs__grid img { height: 112px; width: auto; object-fit: contain; }
-.signs__grid strong { margin-top: 14px; font-family: var(--font-family-serif); font-weight: 400; font-size: 1.375rem; line-height: 1.2; }
-.signs__grid span { font-size: 0.875rem; line-height: 1.35; }
-@media (max-width: 900px) { .signs__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (max-width: 600px) { .signs__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; } .signs__grid a { padding: 14px 2px; } .signs__grid img { height: 76px; } .signs__grid strong { font-size: 1.125rem; } .signs__grid span { font-size: 0.8125rem; } }
-</style>

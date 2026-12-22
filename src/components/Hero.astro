@@ -1,118 +1,22 @@
----
-import { moonState } from '../scripts/moon';
-import { litPath, moonCaption } from '../scripts/moonView';
-
-const months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
-const now = moonState(Date.now());
----
-<section class="hero2">
-  <svg class="hero2__moon" viewBox="0 0 800 800" aria-hidden="true">
-    <defs>
-      <linearGradient id="lit" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9e4" /><stop offset="1" stop-color="#ff9fae" /></linearGradient>
-      <clipPath id="litClip"><path id="moonLit" d={litPath(now.elongation)} /></clipPath>
-    </defs>
-    <circle cx="400" cy="400" r="380" fill="#5a1534" />
-    <g fill="#4c0f2b"><circle cx="270" cy="250" r="82" /><circle cx="520" cy="180" r="46" /><circle cx="560" cy="470" r="112" /><circle cx="250" cy="540" r="58" /><circle cx="400" cy="660" r="40" /></g>
-    <g clip-path="url(#litClip)">
-      <circle cx="400" cy="400" r="380" fill="url(#lit)" />
-      <g fill="#f58a9f" opacity=".55"><circle cx="270" cy="250" r="82" /><circle cx="520" cy="180" r="46" /><circle cx="560" cy="470" r="112" /><circle cx="250" cy="540" r="58" /><circle cx="400" cy="660" r="40" /><circle cx="395" cy="370" r="24" /><circle cx="150" cy="400" r="30" /><circle cx="655" cy="300" r="26" /></g>
-      <g fill="#ffe9e4" opacity=".7"><path d="M188 250a82 82 0 0 1 82-82a92 92 0 0 0-82 82z" /><path d="M448 470a112 112 0 0 1 112-112a124 124 0 0 0-112 112z" /><path d="M192 540a58 58 0 0 1 58-58a66 66 0 0 0-58 58z" /></g>
-    </g>
-  </svg>
-  <div class="container hero2__in">
-    <div class="hero2__main">
-      <h1>Узнайте о себе по дате рождения</h1>
-      <p class="hero2__lead">Одна дата, три ответа: ваша Венера в любви, личный год 2027 и ядро матрицы судьбы.</p>
-      <form id="birth" class="birth ym-hide-content" novalidate>
-        <label><span>День</span><select id="b-day" class="ym-disable-keys"><option value="">—</option>{Array.from({ length: 31 }, (_, i) => <option value={i + 1}>{i + 1}</option>)}</select></label>
-        <label><span>Месяц</span><select id="b-month" class="ym-disable-keys"><option value="">—</option>{months.map((m, i) => <option value={i + 1}>{m}</option>)}</select></label>
-        <label><span>Год</span><input id="b-year" class="ym-disable-keys" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1992" /></label>
-        <button type="submit" class="btn btn--primary">Узнать</button>
-      </form>
-      <p id="b-error" class="birth__error" role="alert" hidden></p>
-      <p class="hero2__note">Считаем в вашем браузере, дату никуда не отправляем.</p>
+<section class="hero">
+    <div class="container">
+        <div class="hero__wrapper">
+            <div class="hero__info">
+                <p class="pre-title">Тайны звёзд</p>
+                <h1 class="h1 title">Астрология сегодня: от древних знаний к современной жизни</h1>
+                <p class="paragraph">Калькуляторы по дате рождения, лунные даты и статьи о знаках, ритуалах и мифах</p>
+                <div class="hero__buttons">
+                    <a href="#calculators" class="btn btn--primary">Узнать о себе</a>
+                    <a href="/blog/" class="btn btn--outlined">К статьям</a>
+                </div>
+            </div>
+            <div class="hero__illustration">
+                <img 
+                    src="/assets/img/1px.png" 
+                    data-src="/assets/img/hero.webp"
+                    data-srcset="/assets/img/hero_2x.webp 2x" 
+                    alt="Знаки зодиака в круге на светлом звездном фоне">
+            </div>
+        </div>
     </div>
-    <p class="hero2__today"><span>Луна сегодня</span><strong id="moonNow">{moonCaption(now)}</strong></p>
-  </div>
 </section>
-<section id="answers" class="answers ym-hide-content" tabindex="-1" hidden>
-  <div class="container answers__grid"></div>
-</section>
-
-<script>
-import { moonState } from '../scripts/moon';
-import { litPath, moonCaption } from '../scripts/moonView';
-import { signAt, YEAR_FROM, YEAR_TO } from '../scripts/venus';
-import { venusSigns } from '../data/venusSigns';
-import { personalYears, personalYear } from '../data/personalYears';
-import { ARCANA, calcMatrix } from '../data/matrix';
-
-const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const now = moonState(Date.now());
-document.getElementById('moonLit')!.setAttribute('d', litPath(now.elongation));
-$('moonNow').textContent = moonCaption(now);
-
-const err = $('b-error');
-const box = $('answers');
-$('birth').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const [d, m, y] = ['b-day', 'b-month', 'b-year'].map((id) => Number($<HTMLInputElement>(id).value.trim()) || 0);
-  const start = Date.UTC(y, m - 1, d);
-  let msg = '';
-  if (!d || !m || !y) msg = 'Укажите день, месяц и год рождения.';
-  else if (y < YEAR_FROM || y > YEAR_TO || start > Date.now()) msg = `Проверьте год: нужна дата с ${YEAR_FROM} года и не из будущего.`;
-  else if (new Date(start).getUTCDate() !== d) msg = 'Такой даты нет в календаре. Проверьте день и месяц.';
-  err.textContent = msg; err.hidden = !msg;
-  if (msg) { box.hidden = true; return; }
-
-  const from = start - 3 * 3600000; // московские сутки
-  const signs = [...new Set([signAt(from), signAt(from + 86399999)])].map((i) => venusSigns[i]);
-  const n = personalYear(d, m, 2027);
-  const core = calcMatrix(d, m, y).CENTER;
-  const cards = [
-    { cls: 'rose', big: '', img: `/assets/img/${signs[0].img}_2x.png`, k: 'Венера', t: `Венера ${signs.map((s) => s.prep).join(' или ')}`, p: signs.length > 1 ? 'В этот день Венера сменила знак. Уточните время рождения на странице калькулятора.' : signs[0].card, u: '/venus/', a: 'Всё о моей Венере' },
-    { cls: 'coral', big: String(n), img: '', k: 'Личный год 2027', t: personalYears[n - 1].nick, p: personalYears[n - 1].card, u: `/personal-year/#year-${n}`, a: 'Что меня ждёт' },
-    { cls: 'wine', big: String(core), img: '', k: 'Ядро матрицы', t: ARCANA[core].name, p: ARCANA[core].desc.split(/(?<=[.!?])\s/).slice(0, 2).join(' '), u: '/matrix/', a: 'Рассчитать всю матрицу' },
-  ];
-  const grid = box.querySelector('.answers__grid')!;
-  grid.innerHTML = cards.map((c) => `<article class="answer answer--${c.cls}"><div class="answer__pic">${c.img ? `<img src="${c.img}" alt="">` : c.big}</div><p class="answer__k">${c.k}</p><h2>${c.t}</h2><p>${c.p}</p><a href="${c.u}">${c.a}</a></article>`).join('');
-  box.hidden = false;
-  box.focus({ preventScroll: true });
-  box.scrollIntoView({ block: 'start' });
-});
-</script>
-
-<style is:global>
-.hero2 { position: relative; overflow: hidden; background: var(--wine); color: #fff; }
-.hero2__moon { position: absolute; width: min(860px, 66vw); right: -9vw; top: 50%; transform: translateY(-50%); }
-.hero2__in { position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: min(720px, 86vh); padding-block: clamp(48px, 8vw, 104px) 32px; }
-.hero2__main { max-width: 640px; }
-.hero2 h1 { font-size: clamp(2.6rem, 6vw, 5rem); line-height: 1; }
-.hero2__lead { max-width: 460px; margin: 22px 0 28px; font-size: 1.1875rem; line-height: 1.5; }
-.birth { display: grid; grid-template-columns: 88px 150px 104px auto; gap: 10px; align-items: end; width: fit-content; padding: 16px; border-radius: 28px; background: #fff; color: var(--wine); }
-.birth label span { display: block; margin: 0 0 4px 6px; font-size: 0.875rem; }
-.birth select, .birth input { width: 100%; height: 52px; padding: 0 12px; border: 0; border-radius: 14px; background: var(--blush); color: inherit; font: inherit; font-size: 1.0625rem; }
-.birth__error { margin-top: 12px; color: #ffc2cd; font-weight: 500; }
-.hero2__note { margin-top: 12px; font-size: 0.9375rem; color: #f3c5ce; }
-.hero2__today { align-self: flex-end; padding: 12px 20px; border-radius: 20px; background: var(--wine); line-height: 1.35; }
-.hero2__today span { display: block; font-size: 0.9375rem; color: #f3c5ce; }
-.hero2__today strong { font-family: var(--font-family-serif); font-weight: 400; font-size: 1.25rem; }
-.answers { padding: clamp(28px, 4vw, 56px) 0; outline: none; background: #fff; }
-.answers__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-.answer { display: flex; flex-direction: column; padding: 28px; border-radius: 28px; }
-.answer--rose { background: var(--rose); } .answer--coral { background: var(--coral); } .answer--wine { background: var(--wine); color: #fff; }
-.answer__pic { height: 132px; margin-bottom: 16px; font-family: var(--font-family-serif); font-size: 8.5rem; line-height: 132px; }
-.answer__pic img { height: 100%; width: auto; object-fit: contain; }
-.answer h2 { font-size: 1.875rem; margin: 2px 0 10px; }
-.answer a { margin-top: auto; padding-top: 18px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
-@media (max-width: 900px) {
-  .answers__grid { grid-template-columns: 1fr; }
-  .hero2__moon { width: 440px; right: -110px; top: auto; bottom: -150px; transform: none; }
-  .hero2__in { min-height: 0; padding-block: 36px 20px; gap: 190px; }
-  .hero2__today { align-self: flex-start; padding: 10px 16px; }
-}
-@media (max-width: 600px) {
-  .birth { width: 100%; grid-template-columns: 1fr 1.5fr 1.1fr; }
-  .birth .btn { grid-column: 1 / -1; width: 100%; }
-}
-</style>
