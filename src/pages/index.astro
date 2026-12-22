@@ -5,32 +5,21 @@ import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
 import Zodiacs from '../components/Zodiacs.astro';
 import Notice from '../components/Notice.astro';
-import Horoscope from '../components/Horoscope.astro';
 import Blog from '../components/Blog.astro';
-import Subscribe from '../components/Subscribe.astro';
+import MoonToday from '../components/MoonToday.astro';
 import Footer from '../components/Footer.astro';
 ---
 
 <MainLayout title="Celestea — астрология, гороскопы и калькуляторы по дате рождения" description="Узнайте о себе по дате рождения: Венера, личный год 2027, матрица судьбы, совместимость знаков. Лунный календарь, ритуалы, гороскопы и статьи об астрологии.">
     
-    <div class="pattern-top-image">
-        <Header />
+    <Header />
+    <main>
         <Hero />
-        <div class="spacer spacer--150"></div>
-    </div>
-
-    <Notice />
-
-    <div class="pattern-bottom-image">
-        <div class="spacer spacer--150"></div>
+        <Notice />
         <Zodiacs />
-        <div class="spacer spacer--150"></div>
-        <Horoscope />
-        <div class="spacer spacer--200"></div>
         <Blog />
-    </div>
-
-    <Subscribe />
+        <MoonToday />
+    </main>
     <Footer />
 
 </MainLayout>

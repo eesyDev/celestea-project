@@ -22,14 +22,6 @@ const getScore = (s1: string, s2: string) => {
   return getByPair(s1, s2)?.score_overall ?? 0;
 };
 
-const scoreColor = (score: number) => {
-  if (score >= 5) return '#4caf50';
-  if (score >= 4) return '#8bc34a';
-  if (score === 3) return '#ffc107';
-  if (score === 2) return '#ff9800';
-  return '#f44336';
-};
-
 const nameBySlug = Object.fromEntries(zodiacs.map(z => [z.slug, z.name]));
 ---
 
@@ -44,7 +36,13 @@ const nameBySlug = Object.fromEntries(zodiacs.map(z => [z.slug, z.name]));
       <h1>Совместимость знаков зодиака</h1>
       <p class="compat-index-lead">Выберите два знака, чтобы узнать подробный разбор совместимости в любви, дружбе и работе.</p>
 
-      <!-- Таблица совместимости -->
+      <form id="pick" class="compat-pick">
+        <label><span>Первый знак</span><select id="pick1">{zodiacs.map((z) => <option value={z.slug}>{z.name}</option>)}</select></label>
+        <label><span>Второй знак</span><select id="pick2">{zodiacs.map((z, i) => <option value={z.slug} selected={i === 4}>{z.name}</option>)}</select></label>
+        <button class="btn btn--primary" type="submit">Проверить пару</button>
+      </form>
+
+      <h2>Таблица совместимости</h2>
       <div class="compat-table-wrap">
         <table class="compat-table">
           <thead>
@@ -65,7 +63,7 @@ const nameBySlug = Object.fromEntries(zodiacs.map(z => [z.slug, z.name]));
                   const href = getHref(s1, s2);
                   return (
                     <td class="compat-cell">
-                      <a href={href} style={`background:${scoreColor(score)}`} title={`${nameBySlug[s1]} + ${nameBySlug[s2]}: ${score}/5`}>
+                      <a href={href} class={`s${score}`} title={`${nameBySlug[s1]} + ${nameBySlug[s2]}: ${score}/5`}>
                         {score}
                       </a>
                     </td>
@@ -83,7 +81,7 @@ const nameBySlug = Object.fromEntries(zodiacs.map(z => [z.slug, z.name]));
         {compatibilityData.map(item => (
           <a href={`/compatibility/${item.pair}/`} class="compat-card">
             <span class="compat-card-names">{item.sign1_name} + {item.sign2_name}</span>
-            <span class="compat-card-score" style={`color:${scoreColor(item.score_overall)}`}>
+            <span class="stars">
               {'★'.repeat(item.score_overall)}{'☆'.repeat(5 - item.score_overall)}
             </span>
           </a>
@@ -94,3 +92,11 @@ const nameBySlug = Object.fromEntries(zodiacs.map(z => [z.slug, z.name]));
 
   <Footer />
 </MainLayout>
+
+<script define:vars={{ pairs: Object.fromEntries(compatibilityData.flatMap((d) => [[`${d.sign1} ${d.sign2}`, d.pair], [`${d.sign2} ${d.sign1}`, d.pair]])) }}>
+  document.getElementById('pick').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const pair = pairs[`${document.getElementById('pick1').value} ${document.getElementById('pick2').value}`];
+    if (pair) location.href = `/compatibility/${pair}/`;
+  });
+</script>

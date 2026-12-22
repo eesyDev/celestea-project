@@ -16,7 +16,7 @@ import Footer from '../components/Footer.astro';
         
         <div class="contacts-grid">
             <article class="contact-block">
-                <h3>📮 Напишите нам</h3>
+                <h3>Напишите нам</h3>
                 <p>У вас есть вопросы по работе сайта, нашли ошибку или хотите предложить тему для статьи? Мы всегда открыты для предложений.</p>
                 
                 <a href="mailto:info@astrologia-top.ru" class="email-link">
@@ -26,7 +26,7 @@ import Footer from '../components/Footer.astro';
             </article>
 
             <article class="contact-block highlight">
-                <h3>🤝 Сотрудничество и реклама</h3>
+                <h3>Сотрудничество и реклама</h3>
                 <p>Мы предлагаем различные форматы размещения рекламы: баннеры, нативные статьи, интеграции в гороскопы.</p>
                 <ul>
                     <li>Аудитория: Женщины 25-45 лет</li>
@@ -37,10 +37,9 @@ import Footer from '../components/Footer.astro';
         </div>
 
         <div class="socials-section">
-            <h3>Мы в соцсетях</h3>
+            <h3>Мы в Telegram</h3>
             <div class="social-links">
-                <a href="#" target="_blank" class="social-btn telegram">Telegram канал</a>
-                <a href="#" target="_blank" class="social-btn vk">ВКонтакте</a>
+                <a href="https://t.me/celestea_astro" target="_blank" rel="noopener" class="social-btn telegram">Telegram канал</a>
             </div>
         </div>
 
@@ -63,22 +62,20 @@ import Footer from '../components/Footer.astro';
     }
 
     .contact-block {
-        background: #f8f9fa;
+        background: var(--blush);
         padding: 30px;
-        border-radius: 12px;
-        border: 1px solid #eee;
+        border-radius: 28px;
     }
 
     .contact-block.highlight {
-        background: #fff8f0; /* Легкий оранжевый оттенок, намек на бизнес */
-        border-color: #ffeeba;
+        background: var(--rose);
     }
 
     .email-link {
         display: inline-block;
         font-size: 1.5rem;
         font-weight: bold;
-        color: #8B5CF6;
+        color: var(--cherry);
         text-decoration: none;
         margin: 15px 0;
         border-bottom: 2px solid transparent;
@@ -86,12 +83,12 @@ import Footer from '../components/Footer.astro';
     }
 
     .email-link:hover {
-        border-bottom-color: #8B5CF6;
+        border-bottom-color: var(--cherry);
     }
 
     .note {
         font-size: 0.9rem;
-        color: #666;
+        color: #6d4656;
     }
 
     .socials-section {
@@ -119,12 +116,8 @@ import Footer from '../components/Footer.astro';
     }
 
     .social-btn.telegram {
-        background: #0088cc;
-        color: white;
+        background: var(--coral);
+        color: var(--wine);
     }
 
-    .social-btn.vk {
-        background: #0077FF;
-        color: white;
-    }
 </style>

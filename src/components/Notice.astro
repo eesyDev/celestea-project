@@ -1,56 +1,50 @@
-<section class="notice" id="calculators">
-    <div class="container">
-        <div class="heading">
-            <p class="pre-title">Калькуляторы и прогнозы</p>
-            <h2 class="h1">Что вы хотите узнать о себе?</h2>
-        </div>
-        <div class="notice__wrapper">
-            <a href="/venus/" class="notice__item">
-                <img src="/assets/img/notice_4.png" srcset="/assets/img/notice_4_2x.png 2x" width="66" height="66" loading="lazy" alt="">
-                <h3 class="notice__title">Венера по дате рождения</h3>
-                <p class="tiny text">Как вы любите, что вас притягивает и какой стиль вам идёт. Расчёт по точным положениям планеты.</p>
-                <span class="notice__more">Узнать свою Венеру</span>
-            </a>
-            <a href="/personal-year/" class="notice__item">
-                <img src="/assets/img/notice_1.png" srcset="/assets/img/notice_1_2x.png 2x" width="66" height="66" loading="lazy" alt="">
-                <h3 class="notice__title">Личный год 2027</h3>
-                <p class="tiny text">Тема вашего года от 1 до 9: любовь, деньги и главный фокус. Нужны только день и месяц рождения.</p>
-                <span class="notice__more">Рассчитать год</span>
-            </a>
-            <a href="/matrix/" class="notice__item">
-                <img src="/assets/img/notice_3.png" srcset="/assets/img/notice_3_2x.png 2x" width="66" height="66" loading="lazy" alt="">
-                <h3 class="notice__title">Матрица судьбы</h3>
-                <p class="tiny text">Девять чисел из даты рождения и их арканы Таро: ядро, предназначение, отношения, деньги.</p>
-                <span class="notice__more">Рассчитать матрицу</span>
-            </a>
-            <a href="/compatibility/" class="notice__item">
-                <img src="/assets/img/notice_2.png" srcset="/assets/img/notice_2_2x.png 2x" width="66" height="66" loading="lazy" alt="">
-                <h3 class="notice__title">Совместимость знаков</h3>
-                <p class="tiny text">Все пары знаков: что притягивает, где искрит и как договориться.</p>
-                <span class="notice__more">Проверить пару</span>
-            </a>
-            <a href="/blog/hair-growth-moon-calendar/" class="notice__item">
-                <img src="/assets/img/notice_5.png" srcset="/assets/img/notice_5_2x.png 2x" width="66" height="66" loading="lazy" alt="">
-                <h3 class="notice__title">Лунный календарь стрижек</h3>
-                <p class="tiny text">Удачные дни на каждый месяц 2027 года, рассчитанные по движению Луны.</p>
-                <span class="notice__more">Выбрать день</span>
-            </a>
-            <a href="/blog/fire-goat-2027/" class="notice__item">
-                <img src="/assets/img/notice_6.png" srcset="/assets/img/notice_6_2x.png 2x" width="66" height="66" loading="lazy" alt="">
-                <h3 class="notice__title">Год Огненной Козы</h3>
-                <p class="tiny text">Когда начнётся 2027-й по восточному календарю, кому повезёт и чего ждать в любви.</p>
-                <span class="notice__more">Читать прогноз</span>
-            </a>
-        </div>
+---
+// Разделы на главной: калькуляторы и прогнозы
+---
+<section class="tools" id="calculators">
+  <div class="container">
+    <h2 class="h1">С чего начать</h2>
+    <div class="tools__grid">
+      <a href="/venus/" class="tool tool--wide tool--rose"><img src="/assets/img/virgin_2x.png" alt="" loading="lazy"><div><h3>Венера по дате рождения</h3><p>Как вы любите, кто вас притягивает и какой стиль вам идёт.</p></div></a>
+      <a href="/personal-year/" class="tool tool--coral"><b>2027</b><div><h3>Личный год</h3><p>Тема вашего года в любви и деньгах.</p></div></a>
+      <a href="/matrix/" class="tool tool--wine"><svg viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#ffd3da" stroke-width="3"><path d="M100 14L186 100L100 186L14 100Z" /><path d="M39 39H161V161H39Z" /><path d="M100 14V186M14 100H186" /></g><g fill="#ffd3da"><circle cx="100" cy="14" r="12" /><circle cx="186" cy="100" r="12" /><circle cx="100" cy="186" r="12" /><circle cx="14" cy="100" r="12" /></g><circle cx="100" cy="100" r="24" fill="#ff5f45" /></svg><div><h3>Матрица судьбы</h3><p>Девять чисел и арканы Таро.</p></div></a>
+      <a href="/compatibility/" class="tool tool--wide tool--blush"><span class="tool__pair"><img src="/assets/img/leo_2x.png" alt="" loading="lazy"><img src="/assets/img/pieces_2x.png" alt="" loading="lazy"></span><div><h3>Совместимость знаков</h3><p>Все пары: что притягивает, где искрит и как договориться.</p></div></a>
     </div>
+    <ul class="tools__more">
+      <li><a href="/blog/hair-growth-moon-calendar/">Лунный календарь стрижек 2027</a></li>
+      <li><a href="/blog/new-moon-wish-ritual/">Новолуния 2027 и ритуал желания</a></li>
+      <li><a href="/blog/fire-goat-2027/">Год Огненной Козы</a></li>
+      <li><a href="/category/tarot/">Значения карт Таро</a></li>
+    </ul>
+  </div>
 </section>
 
 <style>
-.notice { scroll-margin-top: 0; }
-.notice__item { color: inherit; text-decoration: none; transition: border-color .2s; }
-.notice__item:hover { border-color: var(--gold); }
-.notice__item:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
-.notice__title { font-family: var(--font-family-serif); font-size: 1.75rem; font-weight: 600; line-height: 1.2; }
-.notice__item .text { line-height: 1.6; }
-.notice__more { margin-top: auto; color: #d6b978; text-decoration: underline; text-underline-offset: 4px; }
+.tools { padding: clamp(48px, 7vw, 96px) 0; }
+.tools__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 32px; }
+.tool { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; min-height: 340px; padding: 28px; border-radius: 28px; overflow: hidden; color: var(--wine); text-decoration: none; }
+.tool--wide { grid-column: span 2; }
+.tool--rose { background: var(--rose); } .tool--coral { background: var(--coral); } .tool--blush { background: #ffb3bf; } .tool--wine { background: var(--wine); color: #fff; }
+.tool h3 { font-size: clamp(1.625rem, 2.6vw, 2.25rem); }
+.tool p { margin-top: 8px; max-width: 360px; font-size: 1.0625rem; line-height: 1.45; }
+.tool b { font-family: var(--font-family-serif); font-weight: 400; font-size: clamp(5rem, 8.5vw, 8rem); line-height: 1; }
+.tool svg { width: 170px; }
+.tool img { height: 230px; width: auto; object-fit: contain; align-self: flex-end; transition: transform .35s; }
+.tool--wide > img, .tool__pair { position: absolute; right: 28px; top: 24px; }
+.tool--wide > div { margin-top: auto; max-width: 54%; }
+.tool__pair { display: flex; gap: 12px; } .tool__pair img { height: 190px; }
+.tool:hover img { transform: scale(1.05); }
+.tools__more { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.tools__more a { display: block; padding: 12px 20px; border-radius: 999px; border: 2px solid var(--wine); font-weight: 500; }
+.tools__more a:hover { background: var(--wine); color: #fff; }
+@media (max-width: 900px) {
+  .tools__grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tool { min-height: 260px; padding: 20px; border-radius: 24px; }
+  .tool svg { width: 110px; } .tool b { font-size: clamp(3rem, 13vw, 5rem); }
+}
+@media (max-width: 600px) {
+  .tool--wide { min-height: 330px; } .tool--wide > div { max-width: none; }
+  .tool--wide > img { height: 180px; } .tool__pair img { height: 140px; }
+  .tool p { font-size: 1rem; }
+}
 </style>
