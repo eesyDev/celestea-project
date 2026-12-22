@@ -1,456 +1,219 @@
 ---
+import '../styles/calc.css';
 import MainLayout from '../layouts/MainLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import { ARCANA, POSITIONS, calcMatrix } from '../data/matrix';
+
+const months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+const ex = calcMatrix(15, 3, 1990);
+const faqItems = [
+  { question: 'Что показывает матрица судьбы?', answer: 'Матрица судьбы описывает характер, предназначение, отношения, деньги и семейные сценарии через 22 старших аркана Таро. Каждой сфере соответствует число, полученное из даты рождения.' },
+  { question: 'Как рассчитать матрицу судьбы самостоятельно?', answer: 'Возьмите день, месяц и сумму цифр года рождения. Сложите их, чтобы получить предназначение. Если число больше 22, сложите его цифры. Ядро матрицы — сумма всех четырёх чисел.' },
+  { question: 'Почему в матрице судьбы 22 числа?', answer: 'Их столько же, сколько старших арканов в колоде Таро. Поэтому числа до 22 оставляют как есть, а большие сводят сложением цифр: 29 превращается в 11.' },
+  { question: 'Нужно ли время рождения?', answer: 'Нет, достаточно дня, месяца и года.' },
+  { question: 'Можно ли верить матрице судьбы?', answer: 'Это современная эзотерическая практика, а не наука: доказательств, что дата рождения определяет судьбу, нет. Используйте её как повод подумать о себе, а не как приговор или прогноз.' },
+];
 ---
 
 <MainLayout
-  title="Матрица судьбы онлайн — расчёт по дате рождения | Celestea"
-  description="Бесплатный расчёт матрицы судьбы по дате рождения. Узнайте свой жизненный код, предназначение и кармические программы через язык 22 арканов Таро."
-  image="/assets/img/hero.png"
+  title="Матрица судьбы онлайн: расчёт по дате рождения | Celestea"
+  description="Рассчитайте матрицу судьбы по дате рождения бесплатно и с расшифровкой: ядро, предназначение, любовь, деньги, род. Пример расчёта и значения 22 арканов."
+  breadcrumbs={[{ name: 'Главная', url: '/' }, { name: 'Матрица судьбы', url: '/matrix/' }]}
+  faqItems={faqItems}
 >
+  <!-- Старые ссылки вида ?d=дата: убираем дату из адреса до запуска Метрики -->
+  <script is:inline slot="head-first">
+    (function () {
+      var u = new URL(location.href), d = u.searchParams.get('d');
+      if (d === null) return;
+      window.matrixDate = d;
+      u.searchParams.delete('d');
+      history.replaceState(null, '', u.pathname + u.search + u.hash);
+    })();
+  </script>
   <Header />
-
-  <main class="py-12">
+  <main class="calc">
     <div class="container">
+      <header class="calc__head">
+        <p class="pre-title">Калькулятор</p>
+        <h1 class="h1">Матрица судьбы</h1>
+        <p class="calc__lead">Матрица судьбы переводит дату рождения в девять чисел, и у каждого есть свой аркан Таро. Узнайте свою главную тему, сценарий в любви и отношения с деньгами.</p>
+      </header>
 
-      <!-- Hero -->
-      <div class="max-w-2xl mx-auto text-center mb-10">
-        <h1 class="h1 mb-4">Матрица Судьбы</h1>
-        <p class="text-gray-600 text-lg leading-relaxed">
-          Введите дату рождения — и система рассчитает вашу персональную матрицу.
-          Каждая из 9 позиций раскроется через язык 22 арканов Таро: личная энергия,
-          предназначение, деньги, любовь, кармические задачи рода.
-        </p>
-      </div>
-
-      <!-- Form -->
-      <div class="max-w-sm mx-auto bg-white rounded-2xl shadow-lg p-8 mb-12">
-        <form id="matrix-form" class="flex flex-col gap-5">
-          <label class="flex flex-col gap-2">
-            <span class="text-sm font-semibold text-gray-700 uppercase tracking-wide">Дата рождения</span>
-            <input
-              type="date"
-              id="birthdate"
-              class="border border-purple-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-purple-400"
-              required
-            />
-          </label>
-          <button
-            type="submit"
-            class="bg-purple-700 hover:bg-purple-800 text-white rounded-xl py-3 font-semibold transition-colors"
-          >
-            Рассчитать матрицу
-          </button>
-        </form>
-      </div>
-
-      <!-- Result -->
-      <div id="result" class="hidden">
-
-        <!-- Date display + copy link -->
-        <div class="flex items-center justify-center gap-4 mb-8 flex-wrap">
-          <p id="date-display" class="text-gray-500 text-sm"></p>
-          <button id="copy-link-btn" class="text-xs bg-purple-100 hover:bg-purple-200 text-purple-700 px-3 py-1.5 rounded-lg transition-colors font-medium">
-            Скопировать ссылку
-          </button>
-        </div>
-
-        <!-- SVG Matrix -->
-        <div class="flex justify-center mb-14">
-          <div class="relative inline-block">
-            <svg
-              id="matrix-svg"
-              viewBox="0 0 500 500"
-              width="480"
-              height="480"
-              class="max-w-full"
-              style="filter: drop-shadow(0 4px 24px rgba(126,34,206,0.15));"
-            ></svg>
-            <!-- Tooltip -->
-            <div id="matrix-tooltip"
-              class="hidden absolute z-50 pointer-events-none bg-white rounded-2xl shadow-xl border border-purple-200 p-4 w-72"
-              style="top: 0; left: 0;">
-            </div>
+      <form id="matrix-form" class="calc__form ym-hide-content" novalidate>
+        <fieldset>
+          <legend>Дата рождения</legend>
+          <div class="calc__row">
+            <label><span>День</span><select id="m-day" class="ym-disable-keys"><option value="">—</option>{Array.from({ length: 31 }, (_, i) => <option value={i + 1}>{i + 1}</option>)}</select></label>
+            <label><span>Месяц</span><select id="m-month" class="ym-disable-keys"><option value="">—</option>{months.map((m, i) => <option value={i + 1}>{m}</option>)}</select></label>
+            <label><span>Год</span><input id="m-year" class="ym-disable-keys" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1992" /></label>
           </div>
+        </fieldset>
+        <button type="submit" class="btn btn--primary matrix__submit">Рассчитать матрицу</button>
+        <p id="m-error" class="calc__error" role="alert" hidden></p>
+        <p class="calc__privacy">Расчёт идёт в вашем браузере. Дату мы не сохраняем и никуда не отправляем.</p>
+      </form>
+
+      <section id="m-result" class="calc__result ym-hide-content" tabindex="-1" hidden></section>
+
+      <section class="calc__text">
+        <h2>Как рассчитать матрицу судьбы: пример</h2>
+        <p>Числа до 22 остаются как есть. Если получилось больше, цифры складывают: 29 → 2+9 = 11. Посчитаем для <strong>15 марта 1990 года</strong>.</p>
+        <div class="calc__scroll">
+          <table>
+            <thead><tr><th>Позиция</th><th>Как считается</th><th>В примере</th></tr></thead>
+            <tbody>
+              {(['A', 'B', 'C', 'D', 'CENTER', 'E', 'F', 'G', 'H'] as const).map((k) => (
+                <tr><td><strong>{POSITIONS[k].label}</strong><br />{POSITIONS[k].theme}</td><td>{POSITIONS[k].formula}</td><td>{ex[k]}, {ARCANA[ex[k]].name}</td></tr>
+              ))}
+            </tbody>
+          </table>
         </div>
+      </section>
 
-        <!-- Legend -->
-        <div class="max-w-2xl mx-auto mb-8 bg-purple-50 rounded-2xl p-6">
-          <h2 class="text-lg font-bold text-purple-900 mb-4 text-center">Позиции матрицы</h2>
-          <div id="legend-grid" class="grid grid-cols-2 md:grid-cols-3 gap-3 text-sm"></div>
-        </div>
+      <section class="calc__text">
+        <h2>Откуда взялся метод</h2>
+        <p>Матрица судьбы кажется древней, но это современная система. Она известна с 2006 года, а её автором называют Наталью Ладини. Метод соединяет нумерологию и образы старших арканов Таро.</p>
+        <p>У разных школ расчёт и названия позиций немного отличаются. На Celestea — упрощённая версия с девятью позициями и своими толкованиями. Арканы пронумерованы как в колоде Райдера–Уэйта: 8 — Сила, 11 — Справедливость. В некоторых школах матрицы эти два аркана стоят наоборот.</p>
+        <p>Относитесь к результату как к зеркалу для размышлений. Он не решает за вас, кого любить и где работать.</p>
+      </section>
 
-        <!-- Hint -->
-        <!-- <p class="text-center text-sm text-purple-400 mb-8 italic">Наведите на кружок — увидите что означает позиция. Подробные интерпретации — ниже ↓</p> -->
+      <section class="calc__text">
+        <h2>Значения 22 арканов в матрице судьбы</h2>
+        <dl class="matrix__arcana">
+          {Object.entries(ARCANA).map(([n, a]) => (
+            <div><dt><span>{n}</span>{a.name}<small>{a.key}</small></dt><dd>{a.desc}</dd></div>
+          ))}
+        </dl>
+      </section>
 
-        <!-- Interpretation cards -->
-        <h2 class="text-xl font-bold text-purple-900 text-center">Расшифровка вашей матрицы</h2>
-        <div id="summary-card" class="max-w-2xl mx-auto mb-8 mt-8"></div>
-        <div id="cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12 mt-12"></div>
-
-      </div>
+      <section class="calc__text">
+        <h2>Часто задаваемые вопросы</h2>
+        {faqItems.map((f) => <div class="calc__faq"><h3>{f.question}</h3><p>{f.answer}</p></div>)}
+        <p>Дальше по теме: <a href="/personal-year/">личный год 2027</a>, <a href="/venus/">Венера по дате рождения</a>, <a href="/compatibility/">совместимость знаков</a>, <a href="/blog/destiny-number-numerology/">число судьбы</a>.</p>
+      </section>
     </div>
   </main>
-
   <Footer />
 </MainLayout>
 
 <script>
 import { INTERPRETATIONS, ARCANA_ADVICE } from '../scripts/matrix-interpretations.js';
+import { ARCANA, POSITIONS, POS_KEYS, calcMatrix, type PosKey } from '../data/matrix';
+import { cardButton } from '../scripts/storyCard';
 
-// ─── Arcana data ───────────────────────────────────────────────────────────────
-const ARCANA = {
-  1:  { name: "Маг",               key: "Воля",          color: "#7c3aed",
-        desc: "Вы обладаете всеми инструментами для создания своей реальности. Сила Мага — в концентрации: когда воля и действие совпадают, результат неизбежен. Риск — распыляться, не доводя начатое до конца." },
-  2:  { name: "Жрица",             key: "Интуиция",      color: "#6d28d9",
-        desc: "Знание приходит изнутри, а не снаружи. Жрица умеет ждать и слышать тихий голос в тишине. Ваш главный ресурс — умение доверять своему внутреннему компасу, особенно когда логика молчит." },
-  3:  { name: "Императрица",       key: "Изобилие",      color: "#7e22ce",
-        desc: "Энергия роста, плодородия и чувственного мира. Всё, что вы питаете вниманием и любовью — расцветает. Здесь живёт ваш творческий потенциал и способность создавать красоту из ничего." },
-  4:  { name: "Император",         key: "Структура",     color: "#6b21a8",
-        desc: "Сила в системе, дисциплине и ответственности. Вы строитель — правил, традиций, фундамента. Там, где есть порядок, Император расцветает; хаос его разрушает изнутри." },
-  5:  { name: "Иерофант",          key: "Передача",      color: "#581c87",
-        desc: "Вы проводник между мирами — знания ищут выхода через вас. Традиция, наставничество и духовный авторитет. Ваша задача — не только получить мудрость, но и передать её дальше." },
-  6:  { name: "Влюблённые",        key: "Выбор",         color: "#7c3aed",
-        desc: "Жизнь ставит перед развилками, и каждый выбор формирует судьбу. Здесь — тема союзов, ценностей и того, чему вы отдаёте сердце. Правильный выбор требует честности с собой." },
-  7:  { name: "Колесница",         key: "Победа",        color: "#6d28d9",
-        desc: "Движение вперёд через силу воли и контроль над противоречиями. Колесница побеждает не скоростью, а направленностью. Ваш путь — научиться управлять внутренними противоречиями." },
-  8:  { name: "Сила",              key: "Укрощение",     color: "#7e22ce",
-        desc: "Настоящая сила — не в принуждении, а в мягком принятии. Вы умеете (или должны научиться) усмирять хаос через внутреннее спокойствие, а не через давление." },
-  9:  { name: "Отшельник",         key: "Мудрость",      color: "#6b21a8",
-        desc: "Путь вглубь себя. Одиночество — не изоляция, а условие для настоящего знания. В тишине вы находите ответы, недоступные в шуме толпы. Ваш свет — для тех, кто ищет." },
-  10: { name: "Колесо Фортуны",    key: "Циклы",         color: "#581c87",
-        desc: "Жизнь движется по спирали — что падает, поднимается; что поднялось, однажды изменится. Ваш дар — видеть закономерность там, где другие видят хаос, и доверять процессу." },
-  11: { name: "Справедливость",    key: "Баланс",        color: "#7c3aed",
-        desc: "Вселенная честна: каждое действие возвращается. Ваш путь строится на честности, ответственности и умении принимать справедливые решения — даже когда это больно." },
-  12: { name: "Повешенный",        key: "Пауза",         color: "#6d28d9",
-        desc: "Остановиться — значит увидеть мир иначе. Это аркан жертвы ради высшего, смены угла зрения и добровольного отпускания. Ваш рост происходит в паузах, а не в движении." },
-  13: { name: "Трансформация",     key: "Обновление",    color: "#7e22ce",
-        desc: "Не конец, а перерождение. Всё, что завершается — освобождает место новому. Ваш путь связан с умением отпускать старое без страха и принимать трансформацию как естественный процесс." },
-  14: { name: "Умеренность",       key: "Синтез",        color: "#6b21a8",
-        desc: "Алхимия жизни — в умении совмещать несовместимое и находить золотую середину. Ваш дар — терпение и способность интегрировать противоположности в единое гармоничное целое." },
-  15: { name: "Дьявол",            key: "Осознание",     color: "#581c87",
-        desc: "Здесь живут ваши привязанности и иллюзии свободы. Это аркан цепей, которые мы надеваем сами. Осознать их — значит освободиться. Ваш главный ресурс спрятан в главной ловушке." },
-  16: { name: "Башня",             key: "Прорыв",        color: "#7c3aed",
-        desc: "Кризисы, которые разрушают, — разрушают только ложное. Башня падает, чтобы построилось настоящее. Ваши самые сильные прорывы выглядят сначала как катастрофа." },
-  17: { name: "Звезда",            key: "Надежда",       color: "#6d28d9",
-        desc: "Вдохновение, исцеление и вера в лучшее. Вы несёте свет туда, где темно — иногда не осознавая этого. Ваш путь связан с восстановлением, красотой и тихой уверенностью." },
-  18: { name: "Луна",              key: "Глубина",       color: "#7e22ce",
-        desc: "Подсознание, иллюзии и тёмная вода внутреннего мира. Самые сильные дары Луны спрятаны за самыми глубокими страхами. Не бойтесь нырять — там ваши настоящие сокровища." },
-  19: { name: "Солнце",            key: "Радость",       color: "#d97706",
-        desc: "Чистая жизненная сила, успех и способность освещать всё вокруг. Там, где стоит Солнце, — расцветает. Эта энергия не требует усилий, она просто есть. Позвольте себе сиять." },
-  20: { name: "Суд",               key: "Призвание",     color: "#6b21a8",
-        desc: "Вас зовут — из глубины, из прошлого, из будущего. Это аркан пробуждения и ответа на вопрос «зачем я здесь». Ваша задача — услышать этот зов и откликнуться без страха." },
-  21: { name: "Мир",               key: "Завершённость", color: "#059669",
-        desc: "Высшая точка цикла — интеграция, полнота, успех. Вы несёте в себе опыт всего пути. Там, где стоит Мир — достигается настоящая завершённость и открывается следующий горизонт." },
-  22: { name: "Шут",               key: "Начало",        color: "#7c3aed",
-        desc: "Нуль — это не пустота, это бесконечные возможности. Шут прыгает без страха, доверяя жизни. Эта энергия несёт в себе всё и ничего — чистый потенциал на пороге нового." },
-};
+type Matrix = Record<PosKey, number>;
+const texts = INTERPRETATIONS as Record<PosKey, Record<number, string>>;
+const advice = ARCANA_ADVICE as Record<number, { do: string; activities: string; avoid: string }>;
+const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+const out = $('m-result');
+const err = $('m-error');
 
-// ─── Position definitions ──────────────────────────────────────────────────────
-const POSITIONS = {
-  A:      { label: "Личная энергия",       letter: "А", theme: "Ваш главный энергетический код — с чем вы пришли в мир. Это сырая сила личности, ваш базовый ресурс." },
-  B:      { label: "Планетарная энергия",  letter: "Б", theme: "Как вы взаимодействуете с обществом и внешним миром. Ваш способ влиять на реальность снаружи." },
-  C:      { label: "Родовая программа",    letter: "В", theme: "Энергия, унаследованная от рода. Ресурсы и ограничения, переданные через предков." },
-  D:      { label: "Высшее предназначение",letter: "Г", theme: "Интегральная задача жизни — куда ведут личная, планетарная и родовая энергии вместе." },
-  E:      { label: "Зона комфорта",        letter: "Д", theme: "Ваши отношения с самим собой: где вам легко, где вы прячетесь от роста." },
-  F:      { label: "Деньги и ресурсы",     letter: "Е", theme: "Программа взаимодействия с материальным миром: деньги, достаток, ресурсы." },
-  G:      { label: "Кармический хвост рода",letter:"Ж", theme: "Непроработанные паттерны предков, которые вы несёте и можете трансформировать." },
-  H:      { label: "Любовь и партнёрство", letter: "З", theme: "Ваша программа в сфере любви, союзов и близости." },
-  CENTER: { label: "Ядро матрицы",         letter: "Ц", theme: "Главный урок жизни. Центральная тема, пронизывающая все остальные сферы матрицы." },
-};
-
-// ─── SVG layout ────────────────────────────────────────────────────────────────
-const COORDS = {
-  A:      { x: 250, y: 50  },
-  B:      { x: 450, y: 250 },
-  C:      { x: 250, y: 450 },
-  D:      { x: 50,  y: 250 },
-  E:      { x: 350, y: 150 },
-  F:      { x: 350, y: 350 },
-  G:      { x: 150, y: 350 },
-  H:      { x: 150, y: 150 },
-  CENTER: { x: 250, y: 250 },
-};
-
-const LINES = [
-  ['A','B'],['B','C'],['C','D'],['D','A'],
-  ['E','F'],['F','G'],['G','H'],['H','E'],
-  ['A','CENTER'],['B','CENTER'],['C','CENTER'],['D','CENTER'],
-  ['E','CENTER'],['F','CENTER'],['G','CENTER'],['H','CENTER'],
+const LINES: [PosKey, PosKey][] = [
+  ['A', 'B'], ['B', 'C'], ['C', 'D'], ['D', 'A'], ['E', 'F'], ['F', 'G'], ['G', 'H'], ['H', 'E'],
+  ['A', 'C'], ['B', 'D'], ['E', 'G'], ['F', 'H'],
 ];
 
-const POS_LABELS = {
-  A: { text: "Небо",    dy: -40 },
-  B: { text: "Восток",  dx: 44  },
-  C: { text: "Земля",   dy: 44  },
-  D: { text: "Запад",   dx: -44 },
-};
-
-// ─── Helpers ───────────────────────────────────────────────────────────────────
-function reduce(n) {
-  if (n <= 0) return 22;
-  if (n <= 22) return n;
-  const s = String(n).split('').reduce((a, b) => a + Number(b), 0);
-  return reduce(s);
-}
-
-function calcMatrix(day, month, year) {
-  const yearSum = String(year).split('').reduce((a, b) => a + Number(b), 0);
-  const A = reduce(day);
-  const B = reduce(month);
-  const C = reduce(yearSum);
-  const D = reduce(A + B + C);
-  const E = reduce(A + B);
-  const F = reduce(B + C);
-  const G = reduce(C + D);
-  const H = reduce(D + A);
-  const CENTER = reduce(A + B + C + D);
-  return { A, B, C, D, E, F, G, H, CENTER };
-}
-
-// ─── SVG render ────────────────────────────────────────────────────────────────
-function renderSVG(matrix) {
-  const svg = document.getElementById('matrix-svg');
-
-  // Background
-  let out = `
-    <defs>
-      <radialGradient id="bg" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#faf5ff"/>
-        <stop offset="100%" stop-color="#ede9fe"/>
-      </radialGradient>
-      <filter id="glow">
-        <feGaussianBlur stdDeviation="3" result="blur"/>
-        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-      </filter>
-    </defs>
-    <rect width="500" height="500" rx="24" fill="url(#bg)"/>
-  `;
-
-  // Lines
-  for (const [a, b] of LINES) {
-    const p = COORDS[a], q = COORDS[b];
-    out += `<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" stroke="#c084fc" stroke-width="1.2" opacity="0.45"/>`;
-  }
-
-  // Cardinal labels (Небо / Земля / Восток / Запад)
-  for (const [key, lbl] of Object.entries(POS_LABELS)) {
-    const c = COORDS[key];
-    const x = c.x + (lbl.dx || 0);
-    const y = c.y + (lbl.dy || 0);
-    out += `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" fill="#9333ea" font-size="11" font-family="sans-serif" opacity="0.7">${lbl.text}</text>`;
-  }
-
-  // Nodes
-  for (const [key, coord] of Object.entries(COORDS)) {
-    const num = matrix[key];
-    const arc = ARCANA[num];
-    const isCenter = key === 'CENTER';
-    const r = isCenter ? 34 : 26;
-    const fill = isCenter ? '#6d28d9' : '#9333ea';
-    const stroke = isCenter ? '#c084fc' : '#ddd6fe';
-
-    out += `
-      <g data-key="${key}" class="matrix-node" style="cursor:pointer">
-        <circle cx="${coord.x}" cy="${coord.y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="2.5" filter="url(#glow)"/>
-        <text x="${coord.x}" y="${coord.y - 4}" text-anchor="middle" dominant-baseline="middle"
-          fill="white" font-size="${isCenter ? 17 : 15}" font-weight="bold" font-family="sans-serif" pointer-events="none">${num}</text>
-        <text x="${coord.x}" y="${coord.y + 12}" text-anchor="middle" dominant-baseline="middle"
-          fill="rgba(255,255,255,0.75)" font-size="8" font-family="sans-serif" pointer-events="none">${arc.key}</text>
-      </g>
-    `;
-  }
-
-  svg.innerHTML = out;
-
-  // ── Tooltip logic ───────────────────────────────────────────────────────────
-  const tooltip = document.getElementById('matrix-tooltip');
-  const svgEl = document.getElementById('matrix-svg');
-  const svgContainer = svgEl.parentElement;
-
-  let activeNode = null;
-
-  function showTooltip(node, e) {
-    const key = node.dataset.key;
-    const pos = POSITIONS[key];
-    const num = matrix[key];
-    const arc = ARCANA[num];
-    tooltip.innerHTML = `
-      <div class="text-xs text-purple-500 uppercase tracking-wide font-semibold mb-1">${pos.letter}. ${pos.label}</div>
-      <div class="font-bold text-gray-800 mb-2">${num} · ${arc.name} · ${arc.key}</div>
-      <div class="text-gray-600 text-xs leading-relaxed">${pos.theme}</div>
-    `;
-    tooltip.classList.remove('hidden');
-    positionTooltip(e);
-    activeNode = node;
-  }
-
-  svg.querySelectorAll('.matrix-node').forEach(node => {
-    node.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (activeNode === node) {
-        tooltip.classList.add('hidden');
-        activeNode = null;
-      } else {
-        showTooltip(node, e);
-      }
-    });
-  });
-
-  document.addEventListener('click', () => {
-    tooltip.classList.add('hidden');
-    activeNode = null;
-  });
-
-  function positionTooltip(e) {
-    const rect = svgContainer.getBoundingClientRect();
-    let x = e.clientX - rect.left + 12;
-    let y = e.clientY - rect.top - 80;
-
-    const tipW = 288;
-    if (x + tipW > rect.width) x = e.clientX - rect.left - tipW - 12;
-    if (y < 0) y = 0;
-
-    tooltip.style.left = x + 'px';
-    tooltip.style.top = y + 'px';
-  }
-}
-
-// ─── Legend ────────────────────────────────────────────────────────────────────
-function renderLegend(matrix) {
-  const grid = document.getElementById('legend-grid');
-  grid.innerHTML = Object.entries(POSITIONS).map(([key, pos]) => {
-    const num = matrix[key];
-    const arc = ARCANA[num];
-    return `
-      <div class="flex items-center gap-2 bg-white rounded-xl px-3 py-2">
-        <span class="w-7 h-7 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0"
-          style="background:${arc.color}">${num}</span>
-        <span class="text-gray-700 text-xs leading-tight">
-          <span class="font-semibold">${pos.label}</span><br/>
-          <span class="text-gray-400">${arc.name}</span>
-        </span>
-      </div>`;
+function chart(m: Matrix) {
+  const lines = LINES.map(([a, b]) => `<line x1="${POSITIONS[a].x}" y1="${POSITIONS[a].y}" x2="${POSITIONS[b].x}" y2="${POSITIONS[b].y}"/>`).join('');
+  const nodes = POS_KEYS.map((k) => {
+    const p = POSITIONS[k];
+    const r = k === 'CENTER' ? 38 : 29;
+    return `<a href="#pos-${k}" aria-label="${p.label}: ${m[k]}, ${ARCANA[m[k]].name}"${k === 'CENTER' ? ' class="is-core"' : ''}>
+      <circle cx="${p.x}" cy="${p.y}" r="${r}"/>
+      <text class="matrix__num" x="${p.x}" y="${p.y}" dy=".34em">${m[k]}</text>
+      <text class="matrix__label" x="${p.x}" y="${p.y + r + 19}">${p.short}</text></a>`;
   }).join('');
+  return `<svg class="matrix__svg" viewBox="0 0 500 520" role="group" aria-label="Схема матрицы судьбы"><g class="matrix__lines">${lines}</g>${nodes}</svg>`;
 }
 
-// ─── Interpretation cards ──────────────────────────────────────────────────────
-function renderCards(matrix) {
-  const container = document.getElementById('cards');
-  container.innerHTML = Object.entries(POSITIONS).map(([key, pos]) => {
-    const num = matrix[key];
-    const arc = ARCANA[num];
-    const advice = ARCANA_ADVICE[num];
-    const isCenter = key === 'CENTER';
-    return `
-      <div class="bg-white rounded-2xl shadow-md p-6 border ${isCenter ? 'border-purple-400 ring-2 ring-purple-200' : 'border-purple-100'} flex flex-col gap-4">
-        <div class="flex items-center gap-3">
-          <span class="w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-lg flex-shrink-0"
-            style="background:${arc.color}">${num}</span>
-          <div>
-            <p class="text-xs text-purple-500 uppercase tracking-wide font-semibold">${pos.label}</p>
-            <p class="font-bold text-gray-800">${arc.name} · ${arc.key}</p>
-          </div>
-        </div>
-
-        <p class="text-xs text-gray-400 italic border-l-2 border-purple-200 pl-3">${pos.theme}</p>
-
-        <p class="text-gray-700 text-sm leading-relaxed">${INTERPRETATIONS[key]?.[num] ?? arc.desc}</p>
-
-        ${advice ? `
-        <div class="flex flex-col gap-2 pt-2 border-t border-purple-50">
-          <div class="flex gap-2 items-start">
-            <span class="text-green-500 mt-0.5 flex-shrink-0">✓</span>
-            <div><span class="text-xs font-semibold text-gray-600 uppercase tracking-wide">Что делать</span><p class="text-xs text-gray-600 mt-0.5 leading-relaxed">${advice.do}</p></div>
-          </div>
-          <div class="flex gap-2 items-start">
-            <span class="text-purple-400 mt-0.5 flex-shrink-0">◈</span>
-            <div><span class="text-xs font-semibold text-gray-600 uppercase tracking-wide">Чем заниматься</span><p class="text-xs text-gray-600 mt-0.5 leading-relaxed">${advice.activities}</p></div>
-          </div>
-          <div class="flex gap-2 items-start">
-            <span class="text-red-400 mt-0.5 flex-shrink-0">✕</span>
-            <div><span class="text-xs font-semibold text-gray-600 uppercase tracking-wide">Чего избегать</span><p class="text-xs text-gray-600 mt-0.5 leading-relaxed">${advice.avoid}</p></div>
-          </div>
-        </div>` : ''}
-      </div>`;
-  }).join('');
+function position(k: PosKey, m: Matrix) {
+  const p = POSITIONS[k], n = m[k], a = ARCANA[n], t = advice[n];
+  return `<article id="pos-${k}" class="matrix__pos"><p class="matrix__pos-num" aria-hidden="true">${n}</p><div>
+    <h3>${p.label}</h3><p class="matrix__pos-name"><span class="sr-only">${n}. </span>${a.name}</p><p>${texts[k][n] ?? a.desc}</p>
+    <details><summary>Что с этим делать</summary><p><strong>Помогает:</strong> ${t.do}</p><p><strong>Подходящие занятия:</strong> ${t.activities}</p><p><strong>Избегайте:</strong> ${t.avoid}</p></details>
+  </div></article>`;
 }
 
-// ─── Summary card ──────────────────────────────────────────────────────────────
-function renderSummary(matrix) {
-  const container = document.getElementById('summary-card');
-  const center = ARCANA[matrix.CENTER];
-  const a = ARCANA[matrix.A];
-  const d = ARCANA[matrix.D];
-  container.innerHTML = `
-    <div class="bg-gradient-to-br from-purple-50 to-violet-100 rounded-2xl p-8 border border-purple-200">
-      <h3 class="font-bold text-purple-900 text-lg mb-4 text-center">Общее прочтение матрицы</h3>
-      <p class="text-gray-700 leading-relaxed text-sm">
-        Ядро вашей матрицы — <strong>${matrix.CENTER} · ${center.name} (${center.key})</strong>.
-        ${center.desc}
-      </p>
-      <p class="text-gray-600 text-sm mt-3 leading-relaxed">
-        Личная энергия (<strong>${a.name} · ${a.key}</strong>) встречается с высшим предназначением (<strong>${d.name} · ${d.key}</strong>).
-        Все остальные позиции — деньги, любовь, родовые программы — разворачиваются вокруг этой оси.
-      </p>
+/** Первые предложения толкования, которые помещаются на карточку */
+function brief(text: string) {
+  let res = '';
+  for (const s of text.match(/[^.!?]+[.!?]+/g) ?? [text]) {
+    if (res && (res + s).length > 150) break;
+    res += s;
+  }
+  return res.trim();
+}
+
+function calculate(d: number, mo: number, y: number) {
+  err.hidden = true;
+  const date = new Date(Date.UTC(y, mo - 1, d));
+  let msg = '';
+  if (!d || !mo || !y) msg = 'Укажите день, месяц и год рождения.';
+  else if (y < 1900 || date.getTime() > Date.now()) msg = 'Проверьте год: нужна дата с 1900 года и не из будущего.';
+  else if (date.getUTCDate() !== d) msg = 'Такой даты нет в календаре. Проверьте день и месяц.';
+  if (msg) { err.textContent = msg; err.hidden = false; out.hidden = true; return; }
+
+  const m = calcMatrix(d, mo, y);
+  const core = ARCANA[m.CENTER];
+  out.innerHTML = `<div class="calc-card">
+      <p class="pre-title">Ядро вашей матрицы</p>
+      <h2>${m.CENTER}. ${core.name}</h2>
+      <p class="calc-card__quote">${brief(core.desc)}</p>
+      ${chart(m)}
+      <p class="matrix__hint">Нажмите на число, чтобы перейти к расшифровке</p>
     </div>
-  `;
+    <h2 class="matrix__title">Расшифровка матрицы</h2>${POS_KEYS.map((k) => position(k, m)).join('')}`;
+  out.querySelector('.calc-card')!.append(...cardButton({
+    top: 'Моя матрица судьбы', title: core.name, nick: `Ядро матрицы: ${core.key}`, text: brief(core.desc), symbol: String(m.CENTER),
+    footer: 'Рассчитать свою: celestea.xyz/matrix', fileName: `matrix-${m.CENTER}.png`,
+  }));
+  out.hidden = false;
+  out.focus({ preventScroll: true });
+  out.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
 }
 
-// ─── Calculate helper ──────────────────────────────────────────────────────────
-function calculate(raw) {
-  if (!raw) return;
-  const [year, month, day] = raw.split('-').map(Number);
-  if (!year || !month || !day) return;
-  const matrix = calcMatrix(day, month, year);
-
-  document.getElementById('date-display').textContent =
-    `Матрица для даты: ${String(day).padStart(2,'0')}.${String(month).padStart(2,'0')}.${year}`;
-
-  renderSVG(matrix);
-  renderLegend(matrix);
-  renderSummary(matrix);
-  renderCards(matrix);
-
-  document.getElementById('result').classList.remove('hidden');
-  document.getElementById('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
-
-  const url = new URL(window.location.href);
-  url.searchParams.set('d', raw);
-  history.replaceState(null, '', url.toString());
-
-  document.querySelector('#matrix-form button[type="submit"]').textContent = 'Пересчитать';
-}
-
-// ─── Form handler ──────────────────────────────────────────────────────────────
-document.getElementById('matrix-form').addEventListener('submit', (e) => {
+const day = $<HTMLSelectElement>('m-day'), month = $<HTMLSelectElement>('m-month'), year = $<HTMLInputElement>('m-year');
+$('matrix-form').addEventListener('submit', (e) => {
   e.preventDefault();
-  calculate(document.getElementById('birthdate').value);
+  calculate(Number(day.value), Number(month.value), Number(year.value.trim()) || 0);
 });
 
-// ─── Copy link button ──────────────────────────────────────────────────────────
-document.getElementById('copy-link-btn').addEventListener('click', () => {
-  navigator.clipboard.writeText(window.location.href).then(() => {
-    const btn = document.getElementById('copy-link-btn');
-    const orig = btn.textContent;
-    btn.textContent = 'Скопировано!';
-    btn.classList.add('bg-green-100', 'text-green-700');
-    btn.classList.remove('bg-purple-100', 'text-purple-700');
-    setTimeout(() => {
-      btn.textContent = orig;
-      btn.classList.remove('bg-green-100', 'text-green-700');
-      btn.classList.add('bg-purple-100', 'text-purple-700');
-    }, 2000);
-  });
-});
-
-// ─── Init: max date + load from URL ───────────────────────────────────────────
-document.getElementById('birthdate').max = new Date().toISOString().split('T')[0];
-const urlParams = new URLSearchParams(window.location.search);
-const urlDate = urlParams.get('d');
-if (urlDate && /^\d{4}-\d{2}-\d{2}$/.test(urlDate)) {
-  document.getElementById('birthdate').value = urlDate;
-  calculate(urlDate);
+const old = /^(\d{4})-(\d{2})-(\d{2})$/.exec((window as { matrixDate?: string }).matrixDate ?? '');
+if (old) {
+  const [y, mo, d] = old.slice(1).map(Number);
+  day.value = String(d); month.value = String(mo); year.value = String(y);
+  calculate(d, mo, y);
 }
 </script>
+
+<style is:global>
+.calc .matrix__submit { margin-top: 20px; }
+.matrix__svg { width: 100%; max-width: 480px; height: auto; margin-bottom: 8px; }
+.matrix__lines line { stroke: var(--gold); stroke-width: 1.2; opacity: 0.55; }
+.matrix__svg circle { fill: #21212c; stroke: var(--gold); stroke-width: 2; }
+.matrix__svg .is-core circle { fill: var(--orange); stroke: var(--orange); }
+.matrix__svg text { text-anchor: middle; }
+.matrix__svg .matrix__num { fill: #fff; font-family: var(--font-family-serif); font-size: 28px; font-weight: 600; font-variant-numeric: lining-nums; }
+.matrix__svg .matrix__label { fill: #21212c; font-size: 17px; paint-order: stroke; stroke: #fff; stroke-width: 6px; stroke-linejoin: round; }
+.matrix__svg a:hover circle { stroke-width: 5; }
+.matrix__svg a:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+.matrix__hint { font-size: 0.875rem; opacity: 0.75; margin-bottom: 24px; text-align: center; }
+.calc .matrix__title { margin: 48px 0 8px; }
+.matrix__pos { display: grid; grid-template-columns: 72px 1fr; gap: 20px; padding: 28px 0; border-bottom: 1px solid rgba(180, 151, 93, 0.35); scroll-margin-top: 16px; }
+.calc .matrix__pos-num { font-family: var(--font-family-serif); font-size: 3.25rem; font-weight: 600; line-height: 1; color: var(--gold); text-align: center; font-variant-numeric: lining-nums; }
+.calc .matrix__pos-name { font-family: var(--font-family-serif); font-size: 1.625rem; font-weight: 600; line-height: 1.3; margin-bottom: 6px; }
+.matrix__pos details { margin-top: 12px; }
+.matrix__pos details p { margin-top: 8px; }
+.matrix__arcana { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 40px; margin-top: 20px; }
+.matrix__arcana dt { display: flex; align-items: baseline; gap: 10px; font-family: var(--font-family-serif); font-size: 1.5rem; font-weight: 600; }
+.matrix__arcana dt span { color: var(--gold); min-width: 1.4em; font-variant-numeric: lining-nums; }
+.matrix__arcana small { font-family: var(--font-family); font-size: 0.8125rem; font-weight: 400; }
+.matrix__arcana dd { margin: 6px 0 0; line-height: 1.7; }
+@media (max-width: 640px) {
+  .matrix__pos { grid-template-columns: 44px 1fr; gap: 12px; }
+  .calc .matrix__pos-num { font-size: 2.25rem; }
+  .matrix__arcana { grid-template-columns: 1fr; }
+}
+</style>

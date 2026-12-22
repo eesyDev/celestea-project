@@ -56,3 +56,4 @@
   .calc-item__body p { margin-bottom: 12px; }
 }
 .calc-card__number { font-family: var(--font-family-serif); font-size: 7rem; font-weight: 600; line-height: 1 !important; color: var(--gold); margin-bottom: 8px; }
+.calc h1, .calc h2, .calc-card__number { font-variant-numeric: lining-nums; }
