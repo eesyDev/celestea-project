@@ -4,6 +4,7 @@ import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import compatibilityData from '../../data/compatibility.json';
 import zodiacs from '../../data/zodiacs.json';
+import { compatFacts } from '../../data/compatFacts';
 
 export async function getStaticPaths() {
   const paths = [];
@@ -42,6 +43,14 @@ const getImageName = (slug: string) => {
   return map[slug] || slug;
 };
 
+const facts = compatFacts(data.sign1, data.sign2);
+const pairsOf = (slug: string) =>
+  compatibilityData.filter((p) => p.pair !== data.pair && (p.sign1 === slug || p.sign2 === slug));
+const otherPairs = [
+  { slug: data.sign1, name: data.sign1_name },
+  { slug: data.sign2, name: data.sign2_name },
+].filter((s, i, arr) => arr.findIndex((x) => x.slug === s.slug) === i);
+
 const renderStars = (score: number) => '★'.repeat(score) + '☆'.repeat(5 - score);
 ---
 
@@ -76,7 +85,7 @@ const renderStars = (score: number) => '★'.repeat(score) + '☆'.repeat(5 - sc
         </a>
       </div>
 
-      <h1 class="compat-title">Совместимость {data.sign1_name} и {data.sign2_name}</h1>
+      <h1 class="compat-title">Совместимость: {data.sign1_name} и {data.sign2_name}</h1>
 
       <p class="compat-summary">{data.summary}</p>
 
@@ -104,6 +113,20 @@ const renderStars = (score: number) => '★'.repeat(score) + '☆'.repeat(5 - sc
         </div>
       </div>
 
+      <!-- Стихии, кресты, аспект -->
+      <section class="compat-facts">
+        <h2>Что говорит астрология</h2>
+        <dl>
+          <dt>Стихии</dt>
+          <dd><strong>{facts.elements[0] === facts.elements[1] ? facts.elements[0] : facts.elements.join(' и ')}.</strong> {facts.elementText}</dd>
+          <dt>Кресты</dt>
+          <dd><strong>{facts.crosses[0] === facts.crosses[1] ? facts.crosses[0] : facts.crosses.join(' и ')}.</strong> {facts.crossText}</dd>
+          <dt>Аспект</dt>
+          <dd><strong>{facts.aspect.name}.</strong> {facts.aspect.text}</dd>
+        </dl>
+        <p class="compat-note">Это разбор по солнечным знакам. Полная картина зависит от натальных карт обоих партнёров, прежде всего от Луны, Венеры и Марса.</p>
+      </section>
+
       <!-- Детали -->
       <div class="compat-details">
         <section class="compat-section">
@@ -127,6 +150,18 @@ const renderStars = (score: number) => '★'.repeat(score) + '☆'.repeat(5 - sc
         </section>
       </div>
 
+      <!-- Другие пары -->
+      {otherPairs.map((s) => (
+        <nav class="compat-more" aria-label={`Другие пары: ${s.name}`}>
+          <h2>{s.name}: другие пары</h2>
+          <ul>
+            {pairsOf(s.slug).map((p) => (
+              <li><a href={`/compatibility/${p.pair}/`}>{p.sign1_name} и {p.sign2_name}</a></li>
+            ))}
+          </ul>
+        </nav>
+      ))}
+
       <!-- Ссылки на знаки -->
       <div class="compat-links">
         <a href={`/zodiac/${data.sign1}/`} class="compat-link-sign">
@@ -142,3 +177,37 @@ const renderStars = (score: number) => '★'.repeat(score) + '☆'.repeat(5 - sc
 
   <Footer />
 </MainLayout>
+
+<style>
+.compat-page { padding: 40px 0 80px; }
+.compat-page .container > * { max-width: 760px; margin-left: auto; margin-right: auto; }
+.compat-hero { display: flex; justify-content: center; align-items: center; gap: 28px; }
+.compat-sign { display: flex; flex-direction: column; align-items: center; gap: 8px; color: inherit; text-decoration: none; }
+.compat-sign img { width: 100px; height: 100px; object-fit: contain; }
+.compat-heart { font-size: 28px; color: var(--orange); }
+.compat-title { text-align: center; margin-top: 24px; }
+.compat-summary { text-align: center; font-size: 1.125rem; line-height: 1.6; margin-top: 16px; }
+.compat-scores { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 32px; }
+.compat-score-item { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 8px; background: var(--white); }
+.compat-score-label { font-size: 0.875rem; }
+.compat-score-stars { color: var(--gold); letter-spacing: 1px; }
+.compat-score-num { font-weight: 600; }
+.compat-facts, .compat-section, .compat-more { margin-top: 40px; }
+.compat-page h2 { font-size: 1.75rem; line-height: 1.25; margin-bottom: 12px; }
+.compat-page p, .compat-page dd { line-height: 1.7; }
+.compat-facts { background: var(--white); padding: 28px; }
+.compat-facts dt { font-size: 0.875rem; color: var(--gold); margin-top: 14px; }
+.compat-facts dd { margin: 2px 0 0; }
+.compat-facts dd strong { display: inline-block; }
+.compat-facts dd strong::first-letter { text-transform: uppercase; }
+.compat-facts .compat-note { font-size: 0.875rem; margin-top: 18px; opacity: 0.75; }
+.compat-more ul { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0; }
+.compat-more a { display: block; padding: 6px 12px; border: 1px solid var(--gold); color: inherit; text-decoration: none; font-size: 0.875rem; }
+.compat-more a:hover { background: var(--light-gold); }
+.compat-links { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-top: 40px; }
+.compat-link-sign { color: var(--orange); }
+@media (max-width: 640px) {
+  .compat-scores { grid-template-columns: repeat(2, 1fr); }
+  .compat-facts { padding: 20px; }
+}
+</style>

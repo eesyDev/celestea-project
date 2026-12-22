@@ -19,7 +19,7 @@ const uniqueCategories = [...new Set((await getCollection('blog')).map((post) =>
 
 <MainLayout
   title={page.currentPage === 1 ? 'Блог об астрологии и эзотерике | Celestea' : `Блог — Страница ${page.currentPage} | Celestea`}
-  description="Статьи об астрологии, эзотерике, демонологии и нумерологии. Практические разборы и прогнозы."
+  description={`Статьи об астрологии, эзотерике, демонологии и нумерологии. Практические разборы и прогнозы.${page.currentPage > 1 ? ` Страница ${page.currentPage}.` : ''}`}
   breadcrumbs={[{ name: 'Главная', url: '/' }, { name: 'Блог', url: '/blog/' }]}
   pageType="CollectionPage"
 >

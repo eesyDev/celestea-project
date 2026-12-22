@@ -59,7 +59,7 @@ const relatedPosts = allPosts
                 {entry.data.image && (
                     entry.data.category === 'tarot'
                         ? <img src={entry.data.image} alt={entry.data.title} class="tarot-card-img" />
-                        : <img src={entry.data.image} alt={entry.data.title} class="article-hero-img" />
+                        : <img src={entry.data.image} alt={entry.data.title} class="article-hero-img" fetchpriority="high" />
                 )}
 
                 <Content />
