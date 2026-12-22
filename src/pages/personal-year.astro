@@ -1,0 +1,140 @@
+---
+import '../styles/calc.css';
+import MainLayout from '../layouts/MainLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { personalYears, personalYear, reduce9 } from '../data/personalYears';
+
+const months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+const y27 = reduce9(2027);
+const faqItems = [
+  { question: 'Как рассчитать личный год на 2027?', answer: `Сложите день и месяц рождения с числом года и сведите к одной цифре. Число 2027 года: 2+0+2+7 = 11, 1+1 = ${y27}. Для 15 марта: 6 + 3 + ${y27} = 11, 1+1 = 2, то есть личный год 2.` },
+  { question: 'Когда начинается личный год?', answer: 'В нумерологии есть две школы. По одной личный год начинается в день рождения, по другой — 1 января. На Celestea используется первый вариант: до дня рождения действует прошлый личный год.' },
+  { question: 'Нужен ли год рождения?', answer: 'Нет. Для личного года важны только день и месяц рождения и тот год, который вы рассчитываете.' },
+  { question: 'Какой общий, универсальный год 2027?', answer: `2027 год в нумерологии считают годом ${y27}: 2+0+2+7 = 11, а 1+1 = ${y27}. Некоторые нумерологи не сводят 11 дальше и называют его мастер-числом.` },
+];
+---
+
+<MainLayout
+  title="Личный год 2027: калькулятор по дате рождения | Celestea"
+  description="Рассчитайте личный год на 2027 онлайн: бесплатный калькулятор по дню и месяцу рождения. Значения от 1 до 9: любовь, деньги, главный фокус и карточка для сторис."
+  breadcrumbs={[{ name: 'Главная', url: '/' }, { name: 'Личный год', url: '/personal-year/' }]}
+  faqItems={faqItems}
+>
+  <Header />
+  <main class="calc">
+    <div class="container">
+      <header class="calc__head">
+        <p class="pre-title">Калькулятор</p>
+        <h1 class="h1">Личный год 2027</h1>
+        <p class="calc__lead">Личный год в нумерологии — это тема, под которой пройдут ваши ближайшие двенадцать месяцев. Нужны только день и месяц рождения.</p>
+      </header>
+
+      <form id="py-form" class="calc__form ym-hide-content" novalidate>
+        <fieldset>
+          <legend>День рождения</legend>
+          <div class="calc__row">
+            <label><span>День</span><select id="p-day" class="ym-disable-keys"><option value="">—</option>{Array.from({ length: 31 }, (_, i) => <option value={i + 1}>{i + 1}</option>)}</select></label>
+            <label><span>Месяц</span><select id="p-month" class="ym-disable-keys"><option value="">—</option>{months.map((m, i) => <option value={i + 1}>{m}</option>)}</select></label>
+            <label><span>На какой год</span><select id="p-year">{[2026, 2027, 2028].map((y) => <option value={y} selected={y === 2027}>{y}</option>)}</select></label>
+          </div>
+        </fieldset>
+        <button type="submit" class="btn btn--primary" style="margin-top:20px">Рассчитать личный год</button>
+        <p id="p-error" class="calc__error" role="alert" hidden></p>
+        <p class="calc__privacy">Расчёт идёт в вашем браузере. Дату мы не сохраняем и никуда не отправляем.</p>
+      </form>
+
+      <section id="py-result" class="calc__result" tabindex="-1" aria-live="polite" hidden></section>
+
+      <section class="calc__text">
+        <h2>Как рассчитать личный год самой</h2>
+        <p>Сложите цифры дня и месяца рождения с цифрами нужного года, пока не останется одна цифра от 1 до 9.</p>
+        <p><strong>Пример для 15 марта:</strong> день 1+5 = 6, месяц 3, год 2+0+2+7 = 11, 1+1 = 2. Итого 6+3+2 = 11, 1+1 = <strong>{personalYear(15, 3, 2027)}</strong>.</p>
+        <p>Нумерология — это символическая традиция, а не наука. Относитесь к личному году как к теме для размышлений: она помогает задать себе хорошие вопросы.</p>
+      </section>
+
+      <section class="calc__text">
+        <h2>Таблица личных лет: значения от 1 до 9</h2>
+        <div class="calc__scroll">
+          <table>
+            <thead><tr><th>Год</th><th>Тема</th><th>Главный фокус</th></tr></thead>
+            <tbody>{personalYears.map((p, i) => <tr><td><a href={`#year-${i + 1}`}>{i + 1}</a></td><td>{p.nick}</td><td>{p.focus}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="calc__signs">
+        {personalYears.map((p, i) => (
+          <article id={`year-${i + 1}`} class="calc-item">
+            <h2>Личный год {i + 1}: {p.nick.toLowerCase()}</h2>
+            <div class="calc-item__body">
+              <h3>О чём он</h3><p>{p.about}</p>
+              <h3>Любовь</h3><p>{p.love}</p>
+              <h3>Деньги</h3><p>{p.money}</p>
+              <h3>Фокус</h3><p>{p.focus}</p>
+              <h3>Чего избегать</h3><p>{p.avoid}</p>
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <section class="calc__text">
+        <h2>Часто задаваемые вопросы</h2>
+        {faqItems.map((f) => <div class="calc__faq"><h3>{f.question}</h3><p>{f.answer}</p></div>)}
+        <p>Дальше по теме: <a href="/blog/personal-year-2026-numerology/">подробный разбор личных лет</a>, <a href="/blog/destiny-number-numerology/">число судьбы</a>, <a href="/venus/">Венера по дате рождения</a>, <a href="/blog/fire-goat-2027/">год Огненной Козы 2027</a>.</p>
+      </section>
+    </div>
+  </main>
+  <Footer />
+</MainLayout>
+
+<script>
+import { personalYears, personalYear } from '../data/personalYears';
+import { cardButton } from '../scripts/storyCard';
+
+const months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+const $ = (id: string) => document.getElementById(id)!;
+const val = (id: string) => ($(id) as HTMLSelectElement).value;
+const out = $('py-result');
+const err = $('p-error');
+const el = (tag: string, cls = '', text = '') => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text) n.textContent = text;
+  return n;
+};
+
+$('py-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  err.hidden = true;
+  const [d, m, y] = [Number(val('p-day')), Number(val('p-month')), Number(val('p-year'))];
+  // 2000 — високосный, поэтому 29 февраля допустимо
+  if (!d || !m || new Date(Date.UTC(2000, m - 1, d)).getUTCDate() !== d) {
+    err.textContent = !d || !m ? 'Укажите день и месяц рождения.' : 'Такой даты нет в календаре. Проверьте день и месяц.';
+    err.hidden = false; out.hidden = true;
+    return;
+  }
+  const n = personalYear(d, m, y);
+  const prev = personalYear(d, m, y - 1);
+  const p = personalYears[n - 1];
+  // 29 февраля в невисокосный год сдвигается на 1 марта
+  const start = new Date(Date.UTC(y, m - 1, d));
+  const startText = `${start.getUTCDate()} ${months[start.getUTCMonth()]} ${y} года`;
+  out.replaceChildren();
+  const card = el('div', 'calc-card');
+  card.append(el('p', 'calc-card__number', String(n)), el('p', 'pre-title', p.nick), el('h2', '', `Ваш личный год ${y}\u00a0—\u00a0${n}`), el('p', 'calc-card__quote', p.card));
+  const grid = el('div', 'calc-card__grid');
+  for (const [h, t] of [['О чём он', p.about], ['Любовь', p.love], ['Деньги', p.money], ['Фокус', p.focus], ['Чего избегать', p.avoid],
+    ['Когда начинается', d === 1 && m === 1 ? `1 января ${y} года, вместе с календарным.` : `${startText}, в день рождения. До этого действует личный год ${prev}.`]]) {
+    const b = el('div'); b.append(el('h3', '', h), el('p', '', t)); grid.append(b);
+  }
+  card.append(grid, ...cardButton({
+    top: 'Мой личный год', title: `${y} — год ${n}`, nick: p.nick, text: p.card, symbol: String(n),
+    footer: 'Узнать свой: celestea.xyz/personal-year', fileName: `personal-year-${y}-${n}.png`,
+  }));
+  out.append(card);
+  out.hidden = false;
+  out.focus({ preventScroll: true });
+  out.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+});
+</script>

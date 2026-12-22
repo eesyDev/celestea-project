@@ -3,7 +3,7 @@ title: "Меркурий ретроград 2026 и 2027: точные даты 
 description: "Ретроградный Меркурий в 2027 году: 9 февраля — 3 марта, 10 июня — 4 июля, 7–28 октября. Точные даты на 2026 и 2027, знаки, тень и практические советы."
 pubDate: 2026-03-02
 updatedDate: 2026-12-22
-image: "/assets/img/blog/mercury.jpg"
+image: "/assets/img/blog/mercury-messenger.jpg"
 category: "planets"
 tags: ["меркурий ретроград", "меркурий ретроград 2026", "ретроград 2026", "планеты ретроград", "меркурий ретроград 2027"]
 slug: "mercury-retrograde-2026"
@@ -155,4 +155,5 @@ slug: "mercury-retrograde-2026"
 ## Источники
 
 - Даты рассчитаны по астрономическим эфемеридам (библиотека [Astronomy Engine](https://github.com/cosinekitty/astronomy)), время московское.
+- Фото на обложке: Меркурий, аппарат MESSENGER. NASA/Johns Hopkins University Applied Physics Laboratory/Carnegie Institution of Washington.
 - Астрологические толкования — традиция и взгляд автора.
