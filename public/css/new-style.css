@@ -397,3 +397,6 @@ p {
 .hero__buttons { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 50px; }
 .hero__buttons .btn { margin: 0; }
 @media (max-width: 920px) { .hero__buttons { margin-top: 30px; } }
+
+/* Карты таро в карточках статей: показываем верх карты, а не середину */
+img[src*="/blog/tarot/"]:not(.tarot-card-img) { object-position: 50% 14%; }
