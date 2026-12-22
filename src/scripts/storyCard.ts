@@ -41,7 +41,8 @@ async function draw(card: StoryCard): Promise<Blob> {
     const k = Math.min(380 / img.naturalWidth, 380 / img.naturalHeight);
     x.drawImage(img, 540 - (img.naturalWidth * k) / 2, 600 - (img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k);
   } else if (card.symbol) {
-    x.font = `600 420px ${SERIF}`;
+    // у Cormorant старостильные цифры: 11 читается как II
+    x.font = '400 380px "Times New Roman", "Noto Serif", serif';
     const m = x.measureText(card.symbol);
     x.fillText(card.symbol, 540, 600 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
   }

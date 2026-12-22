@@ -10,11 +10,11 @@
                 <p class="moon-today__advice" id="moonAdvice"></p>
                 <div class="moon-today__stats">
                     <div class="moon-today__stat">
-                        <span class="moon-today__stat-label">Лунный день</span>
+                        <span class="moon-today__stat-label">Возраст, дней</span>
                         <span class="moon-today__stat-value" id="moonDayNum">—</span>
                     </div>
                     <div class="moon-today__stat">
-                        <span class="moon-today__stat-label">Цикл</span>
+                        <span class="moon-today__stat-label">Освещена</span>
                         <span class="moon-today__stat-value" id="moonPercent">—</span>
                     </div>
                     <div class="moon-today__stat">
@@ -102,53 +102,30 @@
 </style>
 
 <script>
-(function() {
-    const KNOWN_NEW_MOON = new Date('2000-01-06T18:14:00Z').getTime();
-    const SYNODIC = 29.53058867 * 24 * 60 * 60 * 1000;
+import { moonState } from '../scripts/moon';
 
-    const MOON_SIGNS = [
-        'Козерог','Водолей','Рыбы','Овен','Телец','Близнецы',
-        'Рак','Лев','Дева','Весы','Скорпион','Стрелец'
-    ];
+const SIGNS = ['Овен', 'Телец', 'Близнецы', 'Рак', 'Лев', 'Дева', 'Весы', 'Скорпион', 'Стрелец', 'Козерог', 'Водолей', 'Рыбы'];
+// max — угол между Луной и Солнцем: 0° новолуние, 180° полнолуние
+const PHASES = [
+    { max: 10, emoji: '🌑', name: 'Новолуние', advice: 'Время новых намерений. Загадайте желание, запустите проект, посейте семена будущего. Луна обнуляется — и вы можете тоже.' },
+    { max: 80, emoji: '🌒', name: 'Растущий серп', advice: 'Луна набирает силу. Начинайте то, что хотите развить: переговоры, знакомства, обучение. Всё посеянное сейчас будет расти.' },
+    { max: 100, emoji: '🌓', name: 'Первая четверть', advice: 'Луна в точке роста. Могут возникнуть первые препятствия — это проверка намерений. Действуйте решительно, не отступайте.' },
+    { max: 170, emoji: '🌔', name: 'Прибывающая Луна', advice: 'Энергия нарастает. Хорошее время для активных действий, расширения, публичности. Тело полно сил — используйте это.' },
+    { max: 190, emoji: '🌕', name: 'Полнолуние', advice: 'Пик энергии лунного цикла. Эмоции обострены, всё скрытое выходит на поверхность. Время для ритуалов, благодарности и отпускания.' },
+    { max: 260, emoji: '🌖', name: 'Убывающая Луна', advice: 'Луна убывает — хорошее время завершать, отпускать и подводить итоги. Избавляйтесь от лишнего: вещей, дел, привычек.' },
+    { max: 280, emoji: '🌗', name: 'Последняя четверть', advice: 'Время переосмысления. Что из начатого в этом цикле сработало? Анализируйте, корректируйте планы, готовьтесь к новому циклу.' },
+    { max: 350, emoji: '🌘', name: 'Убывающий серп', advice: 'Луна уходит на покой. Восстанавливайтесь, отдыхайте, медитируйте. Это время тишины перед новым началом.' },
+];
 
-    const PHASES = [
-        { max: 1.85,  emoji: '🌑', name: 'Новолуние',        advice: 'Время новых намерений. Загадайте желание, запустите проект, посейте семена будущего. Луна обнуляется — и вы можете тоже.' },
-        { max: 7.38,  emoji: '🌒', name: 'Растущий серп',    advice: 'Луна набирает силу. Начинайте то, что хотите развить: переговоры, знакомства, обучение. Всё посеянное сейчас будет расти.' },
-        { max: 9.22,  emoji: '🌓', name: 'Первая четверть',  advice: 'Луна в точке роста. Могут возникнуть первые препятствия — это проверка намерений. Действуйте решительно, не отступайте.' },
-        { max: 14.77, emoji: '🌔', name: 'Прибывающая Луна', advice: 'Энергия нарастает. Хорошее время для активных действий, расширения, публичности. Тело полно сил — используйте это.' },
-        { max: 16.61, emoji: '🌕', name: 'Полнолуние',       advice: 'Пик энергии лунного цикла. Эмоции обострены, всё скрытое выходит на поверхность. Время для ритуалов, благодарности и отпускания.' },
-        { max: 22.15, emoji: '🌖', name: 'Убывающая Луна',   advice: 'Луна убывает — хорошее время завершать, отпускать и подводить итоги. Избавляйтесь от лишнего: вещей, отношений, привычек.' },
-        { max: 23.99, emoji: '🌗', name: 'Последняя четверть', advice: 'Время переосмысления. Что из начатого в этом цикле сработало? Анализируйте, корректируйте планы, готовьтесь к новому циклу.' },
-        { max: 29.53, emoji: '🌘', name: 'Убывающий серп',   advice: 'Луна уходит на покой. Восстанавливайтесь, отдыхайте, медитируйте. Это время тишины перед новым началом.' },
-    ];
+const { elongation, sign, lit } = moonState(Date.now());
+const phase = PHASES.find((p) => elongation < p.max) ?? PHASES[0];
+const set = (id: string, text: string) => { document.getElementById(id)!.textContent = text; };
 
-    function getMoonData() {
-        const now = Date.now();
-        const elapsed = (now - KNOWN_NEW_MOON) % SYNODIC;
-        const dayInCycle = elapsed / (24 * 60 * 60 * 1000);
-        const lunarDay = Math.floor(dayInCycle) + 1;
-        const percent = Math.round((dayInCycle / 29.53) * 100);
-
-        const phase = PHASES.find(p => dayInCycle < p.max) || PHASES[PHASES.length - 1];
-
-        // Знак луны: грубое приближение через 12 знаков за 29.5 дней
-        const signIndex = Math.floor((dayInCycle / 29.53) * 12) % 12;
-        const sign = MOON_SIGNS[signIndex];
-
-        const today = new Date();
-        const dateStr = today.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
-
-        return { phase, lunarDay, percent, sign, dateStr };
-    }
-
-    const { phase, lunarDay, percent, sign, dateStr } = getMoonData();
-
-    document.getElementById('moonEmoji').textContent = phase.emoji;
-    document.getElementById('moonPhase').textContent = phase.name;
-    document.getElementById('moonAdvice').textContent = phase.advice;
-    document.getElementById('moonDayNum').textContent = lunarDay + '-й';
-    document.getElementById('moonPercent').textContent = percent + '%';
-    document.getElementById('moonSign').textContent = sign;
-    document.getElementById('moonDay').textContent = dateStr;
-})();
+set('moonEmoji', phase.emoji);
+set('moonPhase', phase.name);
+set('moonAdvice', phase.advice);
+set('moonDayNum', String(Math.floor((elongation / 360) * 29.53)));
+set('moonPercent', Math.round(lit * 100) + '%');
+set('moonSign', SIGNS[sign]);
+set('moonDay', new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }));
 </script>

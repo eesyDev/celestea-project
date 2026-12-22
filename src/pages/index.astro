@@ -11,19 +11,19 @@ import Subscribe from '../components/Subscribe.astro';
 import Footer from '../components/Footer.astro';
 ---
 
-<MainLayout title="Celestea — астрология, гороскопы и знаки зодиака" description="Астрологический портал Celestea: персональные гороскопы, знаки зодиака, натальные карты, совместимость, лунные циклы и нумерология.">
+<MainLayout title="Celestea — астрология, гороскопы и калькуляторы по дате рождения" description="Узнайте о себе по дате рождения: Венера, личный год 2027, матрица судьбы, совместимость знаков. Лунный календарь, ритуалы, гороскопы и статьи об астрологии.">
     
     <div class="pattern-top-image">
         <Header />
         <Hero />
-        <div class="spacer spacer--150"></div>
-        <Zodiacs />
         <div class="spacer spacer--150"></div>
     </div>
 
     <Notice />
 
     <div class="pattern-bottom-image">
+        <div class="spacer spacer--150"></div>
+        <Zodiacs />
         <div class="spacer spacer--150"></div>
         <Horoscope />
         <div class="spacer spacer--200"></div>
