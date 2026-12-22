@@ -14,6 +14,8 @@ export async function getStaticPaths() {
       params: { pair: item.pair },
       props: { data: item, canonical: true },
     });
+    // Одинаковые знаки (aries-aries): зеркального URL нет, иначе редирект на самого себя
+    if (item.sign1 === item.sign2) continue;
     // Reverse path: sign2-sign1 → same data
     const reversePair = `${item.sign2}-${item.sign1}`;
     paths.push({

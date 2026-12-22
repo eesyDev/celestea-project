@@ -20,7 +20,7 @@ const getImageName = (slug) => {
         <div class="zodiac__wrapper">
             
             {zodiacs.map((sign) => (
-                <a href={`/zodiac/${sign.slug}`} class="zodiac__item">
+                <a href={`/zodiac/${sign.slug}/`} class="zodiac__item">
                     <img 
                         src="/assets/img/1px.png" 
                         data-src={`/assets/img/${getImageName(sign.slug)}.png`}

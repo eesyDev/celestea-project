@@ -31,7 +31,7 @@ const getSignLinks = (str) => {
         const cleanName = name.trim(); // Убираем лишние пробелы
         return {
             name: cleanName,
-            href: `/zodiac/${nameToSlug[cleanName] || ''}` // Если вдруг опечатка, ссылка будет пустой
+            href: `/zodiac/${nameToSlug[cleanName] || ''}/` // Если вдруг опечатка, ссылка будет пустой
         };
     });
 };

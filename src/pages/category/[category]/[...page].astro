@@ -25,12 +25,12 @@ const pageTitle = categoryNames[category] || category;
 ---
 
 <MainLayout
-  title={`${pageTitle} — Страница ${page.currentPage} | Celestea`}
+  title={page.currentPage === 1 ? `${pageTitle} — статьи | Celestea` : `${pageTitle} — Страница ${page.currentPage} | Celestea`}
   description={`Статьи в рубрике «${pageTitle}» — астрологический портал Celestea.`}
   breadcrumbs={[
     { name: 'Главная', url: '/' },
     { name: 'Блог', url: '/blog/' },
-    { name: pageTitle, url: `/category/${category}/1` },
+    { name: pageTitle, url: `/category/${category}/` },
   ]}
   pageType="CollectionPage"
 >
@@ -39,7 +39,7 @@ const pageTitle = categoryNames[category] || category;
     <div class="container">
 
       <div class="category-listing__header">
-        <a href="/blog/1" class="category-listing__back">← Все статьи</a>
+        <a href="/blog/" class="category-listing__back">← Все статьи</a>
         <p class="pre-title">Рубрика</p>
         <h1 class="h1">{pageTitle}</h1>
       </div>

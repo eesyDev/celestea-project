@@ -17,13 +17,13 @@ const latestPosts = allPosts
             <div class="blog__wrapper swiper-wrapper">
                 {latestPosts.map((post) => (
                     <div class="blog__item swiper-slide">
-                        <a href={`/blog/${post.slug}`} class="blog__item-img">
+                        <a href={`/blog/${post.slug}/`} class="blog__item-img">
                             <img src={post.data.image || "/assets/img/blog_1.png"} alt={post.data.title}>
                         </a>
                         <div class="blog__item-info">
                             <h6 class="title">{post.data.title}</h6>
                             <p class="text">{post.data.description}</p>
-                            <a href={`/blog/${post.slug}`} class="btn btn--outlined">Читать дальше</a>
+                            <a href={`/blog/${post.slug}/`} class="btn btn--outlined">Читать дальше</a>
                         </div>
                     </div>
                 ))}
