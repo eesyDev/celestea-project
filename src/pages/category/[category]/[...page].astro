@@ -4,7 +4,7 @@ import MainLayout from '../../../layouts/MainLayout.astro';
 import Header from '../../../components/Header.astro';
 import Footer from '../../../components/Footer.astro';
 import PostCard from '../../../components/PostCard.astro';
-import { categoryNames } from '../../../data/categories';
+import { categoryNames, categoryDescriptions } from '../../../data/categories';
 import Pagination from '../../../components/Pagination.astro';
 
 export async function getStaticPaths({ paginate }) {
@@ -22,11 +22,13 @@ export async function getStaticPaths({ paginate }) {
 const { category } = Astro.params;
 const { page } = Astro.props;
 const pageTitle = categoryNames[category] || category;
+const baseDescription = categoryDescriptions[category] || `Статьи в рубрике «${pageTitle}» на Celestea.`;
+const pageDescription = page.currentPage === 1 ? baseDescription : `${baseDescription} Страница ${page.currentPage}.`;
 ---
 
 <MainLayout
   title={page.currentPage === 1 ? `${pageTitle} — статьи | Celestea` : `${pageTitle} — Страница ${page.currentPage} | Celestea`}
-  description={`Статьи в рубрике «${pageTitle}» — астрологический портал Celestea.`}
+  description={pageDescription}
   breadcrumbs={[
     { name: 'Главная', url: '/' },
     { name: 'Блог', url: '/blog/' },
@@ -42,6 +44,7 @@ const pageTitle = categoryNames[category] || category;
         <a href="/blog/" class="category-listing__back">← Все статьи</a>
         <p class="pre-title">Рубрика</p>
         <h1 class="h1">{pageTitle}</h1>
+        {page.currentPage === 1 && <p class="category-listing__intro">{baseDescription}</p>}
       </div>
 
       <div class="posts-grid">
@@ -57,6 +60,10 @@ const pageTitle = categoryNames[category] || category;
 </MainLayout>
 
 <style>
+.category-listing__intro {
+  max-width: 640px;
+  margin: 12px auto 0;
+}
 .category-listing {
   padding: 60px 0 80px;
 }
