@@ -4,7 +4,7 @@ export interface StoryCard {
   image?: string; symbol?: string;
 }
 
-const SERIF = '"Yeseva One", Georgia, serif';
+const SERIF = '"Cormorant Garamond", Georgia, serif';
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, max: number) {
   const lines: string[] = [];
@@ -18,22 +18,22 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, max: number) {
 
 async function draw(card: StoryCard): Promise<Blob> {
   await Promise.all([
-    document.fonts.load(`400 100px ${SERIF}`, 'Год 1'),
-    document.fonts.load(`400 58px ${SERIF}`, 'Год 1'),
-    document.fonts.load('400 40px Onest', 'Год 1'),
+    document.fonts.load(`600 100px ${SERIF}`, 'Год 1'),
+    document.fonts.load(`500 58px ${SERIF}`, 'Год 1'),
+    document.fonts.load('400 40px Inter', 'Год 1'),
   ]);
   const c = document.createElement('canvas');
   c.width = 1080; c.height = 1920;
   const x = c.getContext('2d')!;
-  x.fillStyle = '#FFD3DA'; x.fillRect(0, 0, 1080, 1920);
-  x.strokeStyle = '#A8124A'; x.lineWidth = 3; x.strokeRect(60, 60, 960, 1800);
+  x.fillStyle = '#EEEBE6'; x.fillRect(0, 0, 1080, 1920);
+  x.strokeStyle = '#B4975D'; x.lineWidth = 3; x.strokeRect(60, 60, 960, 1800);
   x.beginPath(); x.arc(540, 600, 300, 0, Math.PI * 2); x.stroke();
   for (let k = 0; k < 12; k++) {
     const a = (k * Math.PI) / 6;
     x.beginPath(); x.moveTo(540 + 300 * Math.cos(a), 600 + 300 * Math.sin(a)); x.lineTo(540 + 330 * Math.cos(a), 600 + 330 * Math.sin(a)); x.stroke();
   }
   x.textAlign = 'center';
-  x.fillStyle = '#3D0A22';
+  x.fillStyle = '#21212C';
   if (card.image) {
     const img = new Image();
     img.src = card.image;
@@ -41,16 +41,17 @@ async function draw(card: StoryCard): Promise<Blob> {
     const k = Math.min(380 / img.naturalWidth, 380 / img.naturalHeight);
     x.drawImage(img, 540 - (img.naturalWidth * k) / 2, 600 - (img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k);
   } else if (card.symbol) {
-    x.font = `400 360px ${SERIF}`;
+    // у Cormorant старостильные цифры: 11 читается как II
+    x.font = '400 380px "Times New Roman", "Noto Serif", serif';
     const m = x.measureText(card.symbol);
     x.fillText(card.symbol, 540, 600 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
   }
-  x.fillStyle = '#A8124A'; x.font = `400 60px ${SERIF}`; x.fillText(card.top, 540, 190);
-  x.fillStyle = '#3D0A22'; x.font = `400 108px ${SERIF}`; x.fillText(card.title, 540, 1090, 880);
-  x.fillStyle = '#A8124A'; x.font = '400 40px Onest, sans-serif'; x.fillText(card.nick.toUpperCase(), 540, 1170, 880);
-  x.fillStyle = '#3D0A22'; x.font = `400 52px ${SERIF}`;
+  x.fillStyle = '#B4975D'; x.font = `600 60px ${SERIF}`; x.fillText(card.top, 540, 190);
+  x.fillStyle = '#21212C'; x.font = `600 116px ${SERIF}`; x.fillText(card.title, 540, 1090, 880);
+  x.fillStyle = '#EC4400'; x.font = '400 40px Inter, sans-serif'; x.fillText(card.nick.toUpperCase(), 540, 1170, 880);
+  x.fillStyle = '#21212C'; x.font = `500 58px ${SERIF}`;
   wrap(x, card.text, 800).forEach((l, n) => x.fillText(l, 540, 1310 + n * 74));
-  x.fillStyle = '#A8124A'; x.font = '400 38px Onest, sans-serif'; x.fillText(card.footer, 540, 1780, 880);
+  x.fillStyle = '#B4975D'; x.font = '400 38px Inter, sans-serif'; x.fillText(card.footer, 540, 1780, 880);
   return new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error('canvas'))), 'image/png'));
 }
 

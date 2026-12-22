@@ -74,6 +74,13 @@ const compatPairs = compatibilityData
   })
   .sort((a, b) => b.score - a.score);
 
+const scoreColor = (score: number) => {
+  if (score >= 5) return '#4caf50';
+  if (score >= 4) return '#8bc34a';
+  if (score === 3) return '#ffc107';
+  if (score === 2) return '#ff9800';
+  return '#f44336';
+};
 ---
 <MainLayout
     title={signData.seo_title}
@@ -85,37 +92,57 @@ const compatPairs = compatibilityData
 >
     <Header />
     <main class="zodiac-single">
-        <div class="sign-hero">
-            <div class="container sign-hero__in">
-                <div>
-                    <h1>{signData.name}</h1>
-                    <p class="sign-hero__dates">{signData.dates}</p>
-                    <ul>
-                        <li>Стихия: {signData.element}</li>
-                        <li>Планета: {signData.planet}</li>
-                    </ul>
-                </div>
-                <img src={`/assets/img/${getImageName(signData.slug)}_2x.png`} alt={signData.name} />
-            </div>
-        </div>
         <div class="container">
+            <div class="zodiac-hero" style="text-align: center; margin-bottom: 50px;">
+                <img 
+                    src={`/assets/img/${getImageName(signData.slug)}.png`} 
+                    srcset={`/assets/img/${getImageName(signData.slug)}_2x.png 2x`}
+                    alt={signData.name}
+                    style="width: 120px; height: 120px; margin-bottom: 20px;"
+                />
+                <h1 class="h1">{signData.name}</h1>
+                <p style="font-size: 1.2rem; opacity: 0.7; margin-top: 10px;">{signData.dates}</p>
+                
+                <div class="tags" style="display: flex; justify-content: center; gap: 15px; margin-top: 20px;">
+                    <span class="tag">Стихия: {signData.element}</span>
+                    <span class="tag">Планета: {signData.planet}</span>
+                </div>
+            </div>
             <div class="zodiac-grid">
                 <article class="main-content">
-                    <h2>Общая характеристика</h2>
+                    <h4 class="h4">Общая характеристика</h4>
                     <p>{signData.about}</p>
-<h2>Мужчина {signData.name}</h2>
+                    <div class="spacer spacer--40"></div>
+                    <h4 class="h4">Мужчина {signData.name}</h4>
                     <p>{signData.man}</p>
-<h2>Женщина {signData.name}</h2>
+     
+                    <div class="spacer spacer--40"></div>
+     
+                    <h4 class="h4">Женщина {signData.name}</h4>
                     <p>{signData.woman}</p>
-<h2>Любовь и отношения</h2>
+     
+                    <div class="spacer spacer--40"></div>
+     
+                    <h4 class="h4">Любовь и отношения</h4>
                     <p>{signData.love}</p>
-<h2>Карьера и деньги</h2>
+                    <div class="spacer spacer--40"></div>
+
+                    <h4 class="h4">Карьера и деньги 💰</h4>
                     <p>{signData.career}</p>
-<h2>Здоровье и тонус</h2>
+
+                    <div class="spacer spacer--40"></div>
+
+                    <h4 class="h4">Здоровье и тонус 🍏</h4>
                     <p>{signData.health}</p>
-<h2>Сексуальность</h2>
+
+                    <div class="spacer spacer--40"></div>
+
+                    <h4 class="h4">Сексуальность 🔥</h4>
                     <p>{signData.sex}</p>
-<h2>Семья и дети</h2>
+                    
+                    <div class="spacer spacer--40"></div>
+
+                    <h4 class="h4">Семья и дети 👨‍👩‍👧‍👦</h4>
                     <p>{signData.family}</p>
                 </article>
 
@@ -137,7 +164,7 @@ const compatPairs = compatibilityData
                             </li>
                             <li class="separator"></li>
                             <li class="good-match">
-                                <strong>Совместимость:</strong>
+                                <strong>❤️ Совместимость:</strong>
                                 <div class="links-wrapper">
                                     {bestMatches.map((link, index) => (
                                         <>
@@ -148,7 +175,7 @@ const compatPairs = compatibilityData
                                 </div>
                             </li>
                             <li class="bad-match">
-                                <strong>Сложно с:</strong>
+                                <strong>⚠️ Сложно с:</strong>
                                 <div class="links-wrapper">
                                     {worstMatches.map((link, index) => (
                                         <>
@@ -168,12 +195,12 @@ const compatPairs = compatibilityData
     {compatPairs.length > 0 && (
       <section class="py-10">
         <div class="container">
-          <h2 class="h2 text-center">Совместимость {signData.name} с другими знаками</h2>
+          <h2 class="text-2xl font-bold text-center mb-8">Совместимость {signData.name} с другими знаками</h2>
           <div class="compat-zodiac-grid">
             {compatPairs.map(pair => (
               <a href={pair.href} class="compat-zodiac-item compat-card">
                 <span class="compat-zodiac-name">{pair.name}</span>
-                <span class="stars">
+                <span class="compat-zodiac-score" style={`color:${scoreColor(pair.score)}`}>
                   {'★'.repeat(pair.score)}{'☆'.repeat(5 - pair.score)}
                 </span>
               </a>
@@ -189,7 +216,7 @@ const compatPairs = compatibilityData
     {relatedPosts.length > 0 && (
       <section class="py-10">
         <div class="container">
-          <h2 class="h2 text-center">Статьи для {signData.name}</h2>
+          <h2 class="text-2xl font-bold text-center mb-8">Статьи для {signData.name}</h2>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-8">
             {relatedPosts.map(post => (
               <PostCard post={post} />
