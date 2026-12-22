@@ -1,4 +1,5 @@
 ---
+import '../styles/calc.css';
 import MainLayout from '../layouts/MainLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -42,46 +43,46 @@ const faqItems = [
   faqItems={faqItems}
 >
   <Header />
-  <main class="venus">
+  <main class="calc">
     <div class="container">
-      <header class="venus__head">
+      <header class="calc__head">
         <p class="pre-title">Калькулятор</p>
         <h1 class="h1">Венера по дате рождения</h1>
-        <p class="venus__lead">Венера в гороскопе показывает, как вы любите, что считаете красивым и как обращаетесь с деньгами. Введите дату рождения, чтобы узнать её знак.</p>
+        <p class="calc__lead">Венера в гороскопе показывает, как вы любите, что считаете красивым и как обращаетесь с деньгами. Введите дату рождения, чтобы узнать её знак.</p>
       </header>
 
-      <form id="venus-form" class="venus__form ym-hide-content" novalidate>
+      <form id="venus-form" class="calc__form ym-hide-content" novalidate>
         <fieldset>
           <legend>Дата рождения</legend>
-          <div class="venus__row">
+          <div class="calc__row">
             <label><span>День</span><select id="v-day" class="ym-disable-keys"><option value="">—</option>{Array.from({ length: 31 }, (_, i) => <option value={i + 1}>{i + 1}</option>)}</select></label>
             <label><span>Месяц</span><select id="v-month" class="ym-disable-keys"><option value="">—</option>{months.map((m, i) => <option value={i}>{m}</option>)}</select></label>
             <label><span>Год</span><input id="v-year" class="ym-disable-keys" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1992" /></label>
           </div>
         </fieldset>
-        <details class="venus__more">
+        <details class="calc__more">
           <summary>Знаю время рождения</summary>
-          <div class="venus__row venus__row--two">
+          <div class="calc__row calc__row--two">
             <label><span>Время</span><input id="v-time" class="ym-disable-keys" type="time" /></label>
             <label><span>Часовой пояс</span><select id="v-tz">{Array.from({ length: 25 }, (_, i) => i - 12).map((z) => <option value={z} selected={z === 3}>UTC{z >= 0 ? '+' : '−'}{Math.abs(z)}{z === 3 ? ' (Москва)' : ''}</option>)}</select></label>
           </div>
         </details>
         <button type="submit" class="btn btn--primary">Узнать мою Венеру</button>
-        <p id="v-error" class="venus__error" role="alert" hidden></p>
-        <p class="venus__privacy">Расчёт идёт в вашем браузере. Дату мы не сохраняем и никуда не отправляем.</p>
+        <p id="v-error" class="calc__error" role="alert" hidden></p>
+        <p class="calc__privacy">Расчёт идёт в вашем браузере. Дату мы не сохраняем и никуда не отправляем.</p>
       </form>
 
-      <section id="venus-result" class="venus__result" tabindex="-1" aria-live="polite" hidden></section>
+      <section id="venus-result" class="calc__result" tabindex="-1" aria-live="polite" hidden></section>
 
-      <section class="venus__text">
+      <section class="calc__text">
         <h2>Как работает калькулятор</h2>
         <p>Мы заранее рассчитали моменты, когда Венера переходила из знака в знак, с {YEAR_FROM} по {YEAR_TO} год, и сверили положения планеты на девять контрольных дат с <a href="https://ssd.jpl.nasa.gov/horizons/" rel="noopener">эфемеридами NASA JPL Horizons</a>. Используется тропический зодиак, как в западной астрологии.</p>
         <p>Положение планеты — это астрономия. А вот значение знаков — уже астрологическая традиция: повод посмотреть на себя, а не приговор.</p>
       </section>
 
-      <section class="venus__text">
+      <section class="calc__text">
         <h2>Венера в знаках зодиака: таблица</h2>
-        <div class="venus__scroll">
+        <div class="calc__scroll">
           <table>
             <thead><tr><th>Венера</th><th>Образ</th><th>Что привлекает</th></tr></thead>
             <tbody>{venusSigns.map((s) => <tr><td><a href={`#${s.slug}`}>{s.prep}</a></td><td>{s.nick}</td><td>{s.attracts.split('. ')[0].replace(/\.$/, '')}</td></tr>)}</tbody>
@@ -89,12 +90,12 @@ const faqItems = [
         </div>
       </section>
 
-      <section class="venus__signs">
+      <section class="calc__signs">
         {venusSigns.map((s) => (
-          <article id={s.slug} class="venus-sign" data-sign={s.slug}>
+          <article id={s.slug} class="calc-item" data-sign={s.slug}>
             <img src={`/assets/img/${s.img}.png`} alt="" width="72" height="72" loading="lazy" />
             <h2>Венера {s.prep}: {s.nick.toLowerCase()}</h2>
-            <div class="venus-sign__body">
+            <div class="calc-item__body">
               <h3>Любовь</h3><p>{s.love}</p>
               <h3>Что привлекает</h3><p>{s.attracts}</p>
               <h3>Стиль</h3><p>{s.style}</p>
@@ -106,10 +107,10 @@ const faqItems = [
         ))}
       </section>
 
-      <section class="venus__text">
+      <section class="calc__text">
         <h2>Венера в 2027 году: по знакам</h2>
         <p>В 2027 году Венера ни разу не идёт назад и проходит весь зодиакальный круг. Год она начинает {venusSigns[signAt(Date.UTC(2027, 0, 1) - MSK)].prep}. Время московское.</p>
-        <div class="venus__scroll">
+        <div class="calc__scroll">
           <table>
             <thead><tr><th>Дата</th><th>Время</th><th>Венера переходит</th></tr></thead>
             <tbody>{y2027.map((i) => <tr><td>{long(i.t)}</td><td>{time(i.t)}</td><td>в знак {venusSigns[i.sign].name}</td></tr>)}</tbody>
@@ -117,9 +118,9 @@ const faqItems = [
         </div>
       </section>
 
-      <section class="venus__text">
+      <section class="calc__text">
         <h2>Ретроградная Венера: даты по годам</h2>
-        <div class="venus__scroll">
+        <div class="calc__scroll">
           <table>
             <thead><tr><th>Начало</th><th>Конец</th><th>Знак</th></tr></thead>
             <tbody>{retro.map((r) => { const a = venusSigns[signAt(r.from)].name; const b = venusSigns[signAt(r.to)].name; return <tr><td>{long(r.from)}</td><td>{long(r.to)}</td><td>{a === b ? a : `${a} → ${b}`}</td></tr>; })}</tbody>
@@ -128,13 +129,13 @@ const faqItems = [
         <p>Что происходит в эти периоды, читайте в статье <a href="/blog/venus-retrograde-2026/">«Венера ретроград»</a>.</p>
       </section>
 
-      <section class="venus__text">
+      <section class="calc__text">
         <h2>Таблица Венеры по годам рождения</h2>
         <p>Даты перехода в новый знак по московскому времени (UTC+3). До первой даты в строке Венера стоит в знаке из колонки «1 января».</p>
         {decades.map((d) => (
-          <details class="venus__decade">
+          <details class="calc__decade">
             <summary>{d.from}–{d.from + 9}</summary>
-            <div class="venus__scroll">
+            <div class="calc__scroll">
               <table>
                 <thead><tr><th>Год</th><th>1 января</th><th>Переходы</th></tr></thead>
                 <tbody>{d.rows.map((r) => <tr><td>{r.year}</td><td>{r.start}</td><td>{r.moves.join(', ')}</td></tr>)}</tbody>
@@ -144,10 +145,10 @@ const faqItems = [
         ))}
       </section>
 
-      <section class="venus__text">
+      <section class="calc__text">
         <h2>Часто задаваемые вопросы</h2>
-        {faqItems.map((f) => <div class="venus__faq"><h3>{f.question}</h3><p>{f.answer}</p></div>)}
-        <p>Дальше по теме: <a href="/blog/venus-style-money/">стиль по Венере</a>, <a href="/compatibility/">совместимость знаков</a>, <a href="/matrix/">матрица судьбы</a>.</p>
+        {faqItems.map((f) => <div class="calc__faq"><h3>{f.question}</h3><p>{f.answer}</p></div>)}
+        <p>Дальше по теме: <a href="/blog/venus-style-money/">стиль по Венере</a>, <a href="/compatibility/">совместимость знаков</a>, <a href="/personal-year/">личный год 2027</a>, <a href="/matrix/">матрица судьбы</a>.</p>
       </section>
     </div>
   </main>
@@ -156,6 +157,7 @@ const faqItems = [
 
 <script>
 import { venusSigns } from '../data/venusSigns';
+import { cardButton } from '../scripts/storyCard';
 import { ingresses, signAt, isRetrograde, YEAR_FROM, YEAR_TO } from '../scripts/venus';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -211,144 +213,27 @@ form.addEventListener('submit', (e) => {
 
 function render(signs: number[], note: string, retro: boolean) {
   out.replaceChildren();
-  if (note) out.append(el('p', 'venus__note', note));
+  if (note) out.append(el('p', 'calc__note', note));
   for (const i of signs) {
     const s = venusSigns[i];
-    const card = el('div', 'venus-card');
+    const card = el('div', 'calc-card');
     const img = el('img') as HTMLImageElement;
     img.src = `/assets/img/${s.img}_2x.png`; img.alt = ''; img.width = 140; img.height = 140;
-    card.append(img, el('p', 'pre-title', s.nick), el('h2', '', `Ваша Венера ${s.prep}`), el('p', 'venus-card__quote', s.card));
-    const grid = el('div', 'venus-card__grid');
+    card.append(img, el('p', 'pre-title', s.nick), el('h2', '', `Ваша Венера ${s.prep}`), el('p', 'calc-card__quote', s.card));
+    const grid = el('div', 'calc-card__grid');
     for (const [h, t] of [['Любовь', s.love], ['Что привлекает', s.attracts], ['Стиль', s.style], ['Деньги', s.money], ['Слабое место', s.shadow], ['Совет', s.tip]]) {
       const b = el('div'); b.append(el('h3', '', h), el('p', '', t)); grid.append(b);
     }
     card.append(grid);
-    const btn = el('button', 'btn btn--primary', 'Карточка для сторис') as HTMLButtonElement;
-    btn.type = 'button';
-    const status = el('p', 'venus-card__status');
-    status.setAttribute('role', 'status');
-    btn.addEventListener('click', async () => {
-      btn.disabled = true; status.textContent = '';
-      try { await share(i); } catch (e) { if ((e as Error).name !== 'AbortError') status.textContent = 'Не получилось создать карточку. Попробуйте ещё раз.'; }
-      btn.disabled = false;
-    });
-    card.append(btn, status);
+    card.append(...cardButton({
+      top: 'Моя Венера', title: s.prep, nick: s.nick, text: s.card,
+      image: `/assets/img/${s.img}_2x.png`, footer: 'Узнать свою: celestea.xyz/venus', fileName: `venus-${s.slug}.png`,
+    }));
     out.append(card);
   }
-  if (retro) out.append(el('p', 'venus__note', 'Венера в этот день была ретроградной. В астрологии это трактуют как любовь, обращённую внутрь: чувствам нужно больше времени, чтобы раскрыться.'));
+  if (retro) out.append(el('p', 'calc__note', 'Венера в этот день была ретроградной. В астрологии это трактуют как любовь, обращённую внутрь: чувствам нужно больше времени, чтобы раскрыться.'));
   out.hidden = false;
   out.focus({ preventScroll: true });
   out.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
 }
-
-function wrap(ctx: CanvasRenderingContext2D, text: string, max: number) {
-  const lines: string[] = [];
-  let line = '';
-  for (const w of text.split(' ')) {
-    const next = line ? `${line} ${w}` : w;
-    if (line && ctx.measureText(next).width > max) { lines.push(line); line = w; } else line = next;
-  }
-  return [...lines, line];
-}
-
-async function makeCard(i: number): Promise<Blob> {
-  const s = venusSigns[i];
-  const serif = '"Cormorant Garamond", Georgia, serif';
-  await Promise.all([document.fonts.load(`600 100px ${serif}`, 'Венера'), document.fonts.load('400 40px Inter', 'Венера')]);
-  const img = new Image();
-  img.src = `/assets/img/${s.img}_2x.png`;
-  await img.decode();
-  const c = document.createElement('canvas');
-  c.width = 1080; c.height = 1920;
-  const x = c.getContext('2d')!;
-  x.fillStyle = '#EEEBE6'; x.fillRect(0, 0, 1080, 1920);
-  x.strokeStyle = '#B4975D'; x.lineWidth = 3; x.strokeRect(60, 60, 960, 1800);
-  x.beginPath(); x.arc(540, 600, 300, 0, Math.PI * 2); x.stroke();
-  for (let k = 0; k < 12; k++) {
-    const a = (k * Math.PI) / 6;
-    x.beginPath(); x.moveTo(540 + 300 * Math.cos(a), 600 + 300 * Math.sin(a)); x.lineTo(540 + 330 * Math.cos(a), 600 + 330 * Math.sin(a)); x.stroke();
-  }
-  const k = Math.min(380 / img.naturalWidth, 380 / img.naturalHeight);
-  x.drawImage(img, 540 - (img.naturalWidth * k) / 2, 600 - (img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k);
-  x.textAlign = 'center';
-  x.fillStyle = '#B4975D'; x.font = `600 60px ${serif}`; x.fillText('Моя Венера', 540, 190);
-  x.fillStyle = '#21212C'; x.font = `600 116px ${serif}`; x.fillText(s.prep, 540, 1090);
-  x.fillStyle = '#EC4400'; x.font = '400 40px Inter, sans-serif'; x.fillText(s.nick.toUpperCase(), 540, 1170);
-  x.fillStyle = '#21212C'; x.font = `500 58px ${serif}`;
-  wrap(x, s.card, 800).forEach((l, n) => x.fillText(l, 540, 1310 + n * 74));
-  x.fillStyle = '#B4975D'; x.font = '400 38px Inter, sans-serif'; x.fillText('Узнать свою: celestea.xyz/venus', 540, 1780);
-  return new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error('canvas'))), 'image/png'));
-}
-
-async function share(i: number) {
-  const blob = await makeCard(i);
-  const name = `venus-${venusSigns[i].slug}.png`;
-  const file = new File([blob], name, { type: 'image/png' });
-  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
-    await navigator.share({ files: [file] });
-    return;
-  }
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = name; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-}
 </script>
-
-<style is:global>
-.venus { padding: 48px 0 90px; }
-.venus h2 { font-size: 2rem; line-height: 1.25; }
-.venus h3 { font-family: var(--font-family); font-size: 0.875rem; font-weight: 600; color: var(--gold); margin-bottom: 4px; }
-.venus p { line-height: 1.7; }
-.venus__head { max-width: 680px; margin: 0 auto 32px; text-align: center; }
-.venus__lead { margin-top: 16px; font-size: 1.125rem; }
-.venus__form { max-width: 520px; margin: 0 auto; padding: 32px; background: var(--white); }
-.venus__form fieldset { border: 0; padding: 0; margin: 0; }
-.venus__form legend { font-weight: 600; margin-bottom: 12px; }
-.venus__row { display: grid; grid-template-columns: 1fr 1.6fr 1.2fr; gap: 12px; }
-.venus__row--two { grid-template-columns: 1fr 1.4fr; margin-top: 12px; }
-.venus__row label span { display: block; font-size: 0.8125rem; margin-bottom: 4px; }
-.venus__row select, .venus__row input { width: 100%; height: 48px; padding: 0 10px; font: inherit; font-size: 1rem; color: inherit; background: var(--white); border: 1px solid var(--gold); border-radius: 0; }
-.venus__row :focus-visible, .venus .btn:focus-visible, .venus summary:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
-.venus__more { margin: 16px 0 24px; }
-.venus summary { cursor: pointer; color: #7d6633; }
-.venus .btn { cursor: pointer; max-width: 100%; }
-.venus__form .btn { width: 100%; padding: 0 16px; }
-.venus__error { margin-top: 12px; color: #b3261e; }
-.venus__privacy { margin-top: 14px; font-size: 0.8125rem; opacity: 0.75; }
-.venus__result { max-width: 860px; margin: 48px auto 0; outline: none; scroll-margin-top: 24px; }
-.venus__note { padding: 18px 22px; background: var(--light-gold); border-left: 3px solid var(--gold); margin-bottom: 20px; }
-.venus-card { display: flex; flex-direction: column; align-items: center; padding: 40px; background: var(--white); margin-bottom: 20px; }
-.venus-card img { object-fit: contain; margin-bottom: 16px; }
-.venus-card h2 { text-align: center; font-size: 2.5rem; }
-.venus-card__quote { max-width: 560px; margin: 12px 0 28px; text-align: center; font-family: var(--font-family-serif); font-size: 1.5rem; line-height: 1.4 !important; }
-.venus-card__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 36px; margin-bottom: 32px; }
-.venus-card__status:empty { display: none; }
-.venus__text { max-width: 860px; margin: 64px auto 0; }
-.venus__text h2 { margin-bottom: 14px; }
-.venus__text p + p { margin-top: 12px; }
-.venus__text a { text-decoration: underline; text-underline-offset: 3px; }
-.venus__scroll { overflow-x: auto; margin: 12px 0; }
-.venus table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
-.venus th, .venus td { padding: 10px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(180, 151, 93, 0.35); }
-.venus th { font-weight: 600; }
-.venus__decade { border-bottom: 1px solid rgba(180, 151, 93, 0.35); padding: 12px 0; }
-.venus__signs { max-width: 860px; margin: 64px auto 0; display: grid; gap: 48px; }
-.venus-sign { scroll-margin-top: 24px; }
-.venus-sign > img { object-fit: contain; }
-.venus-sign h2 { margin: 10px 0 14px; }
-.venus-sign__body { display: grid; grid-template-columns: 150px 1fr; gap: 10px 20px; }
-.venus-sign__body h3 { margin: 4px 0 0; }
-.venus__faq { margin-top: 18px; }
-.venus__faq h3 { font-size: 1.0625rem; color: inherit; }
-@media (max-width: 640px) {
-  .venus { padding-top: 28px; }
-  .venus h2 { font-size: 1.625rem; }
-  .venus__form { padding: 20px; }
-  .venus-card { padding: 28px 20px; }
-  .venus-card h2 { font-size: 2rem; }
-  .venus-card__quote { font-size: 1.3125rem; }
-  .venus-card__grid { grid-template-columns: 1fr; gap: 18px; }
-  .venus-sign__body { grid-template-columns: 1fr; gap: 2px; }
-  .venus-sign__body p { margin-bottom: 12px; }
-}
-</style>
