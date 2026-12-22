@@ -43,6 +43,7 @@ const relatedPosts = allPosts
     image={entry.data.image}
     type="article"
     pubDate={new Date(entry.data.pubDate)}
+    dateModified={entry.data.updatedDate}
     noindex={entry.data.noindex ?? false}
     breadcrumbs={[
         { name: 'Главная', url: '/' },

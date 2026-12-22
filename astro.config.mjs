@@ -31,7 +31,7 @@ for (const file of readdirSync(blogDir).filter(f => f.endsWith('.md'))) {
   const fm = content.match(/^---\n([\s\S]*?)\n---/);
   if (!fm) continue;
   const slugMatch = fm[1].match(/^slug:\s*["']?([^"'\n]+)["']?$/m);
-  const dateMatch = fm[1].match(/^pubDate:\s*(\d{4}-\d{2}-\d{2})/m);
+  const dateMatch = fm[1].match(/^updatedDate:\s*(\d{4}-\d{2}-\d{2})/m) ?? fm[1].match(/^pubDate:\s*(\d{4}-\d{2}-\d{2})/m);
   if (slugMatch && dateMatch) {
     const url = `https://celestea.xyz/blog/${slugMatch[1].trim()}/`;
     urlLastmod[url] = new Date(dateMatch[1]).toISOString();
