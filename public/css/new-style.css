@@ -377,3 +377,19 @@ p {
 @media (max-width: 640px) {
     .article-hero-img { max-height: 280px; }
 }
+
+/* Таблицы в статьях */
+.article-content table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    margin: 16px 0 24px;
+}
+.article-content th,
+.article-content td {
+    padding: 10px 16px 10px 0;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid rgba(180, 151, 93, 0.35);
+}
