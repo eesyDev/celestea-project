@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "trailingSlash": true,
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "www.celestea.xyz" }],
+      "destination": "https://celestea.xyz/$1",
+      "permanent": true
+    },
+    { "source": "/blog/1/", "destination": "/blog/", "permanent": true },
+    { "source": "/category/:category/1/", "destination": "/category/:category/", "permanent": true }
+  ]
+}
