@@ -141,8 +141,9 @@
 }
 .article-hero-img {
     width: 100%;
-    max-height: 420px;
+    max-height: 480px;
     object-fit: cover;
+    object-position: center 20%;
     margin-bottom: 32px;
     display: block;
 }
@@ -349,4 +350,22 @@ p {
     .h3, h3 { font-size: 1.4rem }
     .h4, h4 { font-size: 1.25rem }
     .pre-title { font-size: 0.7rem; letter-spacing: 0.15em }
+}
+/* Иллюстрация с подписью внутри статьи */
+.article-content .article-figure {
+    margin: 32px auto;
+    max-width: 420px;
+    text-align: center;
+}
+.article-content .article-figure img.article-figure__img {
+    width: 100%;
+    height: auto;
+    max-height: none;
+    object-fit: contain;
+}
+.article-content .article-figure figcaption {
+    margin-top: 10px;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: #7a7a8c;
 }
