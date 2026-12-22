@@ -1,34 +1,31 @@
 ---
 import { getCollection } from 'astro:content';
+import PostCard from './PostCard.astro';
 
-const allPosts = await getCollection('blog');
-const latestPosts = allPosts
+// По одной свежей статье из рубрики, чтобы на главной не было шести подряд об одном
+const seen = new Set<string>();
+const latestPosts = (await getCollection('blog'))
     .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-    .slice(0, 4);
+    .filter((p) => !seen.has(p.data.category) && seen.add(p.data.category))
+    .slice(0, 6);
 ---
 
-<section class="blog">
+<section class="latest">
     <div class="container">
-        <div class="heading">
-            <p class="pre-title">Вам понравится</p>
-            <h2 class="h1">Интересные статьи</h2>
+        <div class="latest__head">
+            <h2 class="h1">Новое в блоге</h2>
+            <a href="/blog/" class="btn btn--outlined">Все статьи</a>
         </div>
-        <div class="swiper-container blog-slider">
-            <div class="blog__wrapper swiper-wrapper">
-                {latestPosts.map((post) => (
-                    <div class="blog__item swiper-slide">
-                        <a href={`/blog/${post.slug}/`} class="blog__item-img">
-                            <img src={post.data.image || "/assets/img/blog_1.png"} alt={post.data.title} loading="lazy">
-                        </a>
-                        <div class="blog__item-info">
-                            <h6 class="title">{post.data.title}</h6>
-                            <p class="text">{post.data.description}</p>
-                            <a href={`/blog/${post.slug}/`} class="btn btn--outlined">Читать дальше</a>
-                        </div>
-                    </div>
-                ))}
-            </div>
+        <div class="latest__grid">
+            {latestPosts.map((post) => <PostCard post={post} />)}
         </div>
-        <div class="swiper-pagination blog-pagination"></div>
     </div>
 </section>
+
+<style>
+.latest { padding: clamp(48px, 7vw, 96px) 0; }
+.latest__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 32px; }
+.latest__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px 24px; }
+@media (max-width: 900px) { .latest__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .latest__grid { grid-template-columns: 1fr; gap: 32px; } }
+</style>
