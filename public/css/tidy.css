@@ -174,3 +174,7 @@ html body :is(.compat-grid, .compat-zodiac-grid) { border-color: rgba(180, 151, 
   html body .header__nav ul { gap: 11px; font-size: 0.8125rem; }
   html body .header__search { display: none; }
 }
+
+/* Статьи: ровные цифры в заголовках, видимые ссылки в списках */
+html body .article-content :is(h1, h2, h3) { font-variant-numeric: lining-nums; }
+html body .article-content li a { text-decoration: underline; text-underline-offset: 3px; }
