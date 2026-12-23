@@ -10,7 +10,12 @@ import Pagination from '../../components/Pagination.astro';
 export async function getStaticPaths({ paginate }) {
   const allPosts = await getCollection('blog');
   const sortedPosts = allPosts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
-  return paginate(sortedPosts, { pageSize: 12 });
+  // Рубрики по кругу: самая свежая статья каждой, затем вторая по свежести и так далее.
+  // Сортировка устойчивая, поэтому внутри круга порядок остаётся по дате.
+  const seen: Record<string, number> = {};
+  const round = new Map(sortedPosts.map((p) => [p.id, (seen[p.data.category] = (seen[p.data.category] ?? 0) + 1)]));
+  const mixedPosts = [...sortedPosts].sort((a, b) => round.get(a.id)! - round.get(b.id)!);
+  return paginate(mixedPosts, { pageSize: 12 });
 }
 
 const { page } = Astro.props;
