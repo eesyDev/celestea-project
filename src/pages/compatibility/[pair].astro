@@ -5,6 +5,7 @@ import Footer from '../../components/Footer.astro';
 import compatibilityData from '../../data/compatibility.json';
 import zodiacs from '../../data/zodiacs.json';
 import { compatFacts } from '../../data/compatFacts';
+import details from '../../data/compatDetails.json';
 
 export async function getStaticPaths() {
   const paths = [];
@@ -51,6 +52,15 @@ const otherPairs = [
   { slug: data.sign2, name: data.sign2_name },
 ].filter((s, i, arr) => arr.findIndex((x) => x.slug === s.slug) === i);
 
+const more = (details as Record<string, { fight: string; peace: string; date: string }>)[data.pair];
+const same = data.sign1 === data.sign2;
+const verdict = ['', 'Очень трудная пара.', 'Трудная пара: понадобятся терпение и желание обоих.', 'Могут быть счастливы, если оба готовы договариваться.', 'Хорошая пара.', 'Одна из самых гармоничных пар зодиака.'][data.score_love];
+const twins: Record<string, string> = {
+  aries: 'Два Овна', taurus: 'Два Тельца', gemini: 'Близнецы с Близнецами', cancer: 'Два Рака', leo: 'Два Льва', virgo: 'Две Девы',
+  libra: 'Весы с Весами', scorpio: 'Два Скорпиона', sagittarius: 'Два Стрельца', capricorn: 'Два Козерога', aquarius: 'Два Водолея', pisces: 'Рыбы с Рыбами',
+};
+const names = same ? twins[data.sign1] : `${data.sign1_name} и ${data.sign2_name}`;
+
 const renderStars = (score: number) => '★'.repeat(score) + '☆'.repeat(5 - score);
 ---
 
@@ -87,6 +97,7 @@ const renderStars = (score: number) => '★'.repeat(score) + '☆'.repeat(5 - sc
 
       <h1 class="compat-title">Совместимость: {data.sign1_name} и {data.sign2_name}</h1>
 
+      <p class="compat-summary"><strong>{names}: совместимость в любви {data.score_love} из 5. {verdict}</strong></p>
       <p class="compat-summary">{data.summary}</p>
 
       <!-- Оценки -->
@@ -132,6 +143,21 @@ const renderStars = (score: number) => '★'.repeat(score) + '☆'.repeat(5 - sc
         <section class="compat-section">
           <h2>Любовь и отношения</h2>
           <p>{data.love}</p>
+        </section>
+
+        <section class="compat-section">
+          <h2>Из-за чего ссорятся</h2>
+          <p>{more.fight}</p>
+        </section>
+
+        <section class="compat-section">
+          <h2>Как помириться</h2>
+          <p>{more.peace}</p>
+        </section>
+
+        <section class="compat-section">
+          <h2>Идея для свидания</h2>
+          <p>{more.date}</p>
         </section>
 
         <section class="compat-section">
