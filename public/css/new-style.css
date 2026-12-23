@@ -43,7 +43,7 @@
 }
 .zodiac-content p {
     font-size: .9rem;
-    line-height: 1.7;
+    line-height: 1.5;
     margin-bottom: 20px;
 }
 .zodiac-title {
@@ -128,7 +128,7 @@
 }
 .article-content p {
     margin: 8px 0;
-    line-height: 1.75;
+    line-height: 1.5;
     font-size: 1rem;
 }
 .article-content h2 {
@@ -236,7 +236,7 @@
 /* Body base */
 body {
     font-size: 1rem;
-    line-height: 1.65;
+    line-height: 1.5;
     color: var(--dark-blue);
 }
 
@@ -270,11 +270,11 @@ h1, h2, h3, h4, h5, h6 {
 
 /* ── Paragraph / body copy ───────────────────────────────── */
 p {
-    line-height: 1.65;
+    line-height: 1.5;
 }
 .paragraph {
     font-size: 1.05rem;
-    line-height: 1.75;
+    line-height: 1.5;
     font-weight: 400;
 }
 
@@ -305,14 +305,14 @@ p {
 }
 .article-content p {
     font-size: 1.0125rem;
-    line-height: 1.8;
+    line-height: 1.5;
     margin: 0 0 16px;
 }
 .article-content ul,
 .article-content ol {
     margin: 16px 0 20px;
     padding-left: 1.5rem;
-    line-height: 1.8;
+    line-height: 1.5;
 }
 .article-content ul { list-style: disc }
 .article-content ol { list-style: decimal }
