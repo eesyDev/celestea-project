@@ -3,30 +3,34 @@
         <div class="header__wrapper">
             <a href="/" class="header__logo">Celestea</a>
             <div class="header__nav">
-                <div class="header__search">
-                    <svg>
-                        <use xlink:href="/assets/img/sprite.svg#search"></use>
-                    </svg>
-                </div>
                 <nav>
-                    <div class="burger">
+                    <button type="button" class="burger" aria-label="Меню">
                         <span class="top-line"></span>
                         <span class="middle-line"></span>
                         <span class="bottom-line"></span>
-                    </div>
+                    </button>
                     <div class="slide-menu">
                         <ul class="nav-overlay">
+                            <li>
+                                <details class="nav-group">
+                                    <summary class="hovered">Калькуляторы</summary>
+                                    <ul class="nav-group__list">
+                                        <li><a href="/goddess-test/">Тест «Какая ты богиня»</a></li>
+                                        <li><a href="/venus/">Венера</a></li>
+                                        <li><a href="/lilith/">Лилит</a></li>
+                                        <li><a href="/love-match/">Пара по датам рождения</a></li>
+                                        <li><a href="/compatibility/">Совместимость знаков</a></li>
+                                        <li><a href="/personal-year/">Личный год 2027</a></li>
+                                        <li><a href="/matrix/">Матрица судьбы</a></li>
+                                    </ul>
+                                </details>
+                            </li>
                             <li><a href="/card-of-the-day/" class="hovered">Карта дня</a></li>
                             <li><a href="/moon-calendar/" class="hovered">Лунный календарь</a></li>
-                            <li><a href="/blog/" class="hovered">Блог</a></li>
+                            <li><a href="/category/tarot/" class="hovered">Таро</a></li>
                             <li><a href="/category/myths/" class="hovered">Мифология</a></li>
                             <li><a href="/demons-glossary/" class="hovered">Демоны</a></li>
-                            <li><a href="/venus/" class="hovered">Венера</a></li>
-                            <li><a href="/matrix/" class="hovered">Матрица судьбы</a></li>
-                            <li><a href="/compatibility/" class="hovered">Совместимость</a></li>
-                            <!-- <li><a href="" class="hovered">Нумерология</a></li>
-                            <li><a href="" class="hovered">Мистика</a></li>
-                            <li><a href="" class="hovered">Таро</a></li> -->
+                            <li><a href="/blog/" class="hovered">Блог</a></li>
                         </ul>
                     </div>
                 </nav>
@@ -34,3 +38,14 @@
         </div>
     </div>
 </header>
+
+<script>
+    // Меню «Калькуляторы» закрывается по клику мимо и по Escape
+    const group = document.querySelector<HTMLDetailsElement>('.nav-group');
+    if (group) {
+        document.addEventListener('click', (e) => { if (!group.contains(e.target as Node)) group.open = false; });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && group.open) { group.open = false; group.querySelector('summary')?.focus(); }
+        });
+    }
+</script>

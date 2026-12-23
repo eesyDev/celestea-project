@@ -1,0 +1,48 @@
+---
+// Блок в конце статьи: калькулятор или тест, подходящий по теме
+interface Props { slug: string; category: string }
+const { slug, category } = Astro.props;
+
+const tools = {
+  'card-of-the-day': { title: 'Вытяните карту дня', text: 'Одна карта Таро на сегодня: любовь, дела и маленький совет.', btn: 'Вытянуть карту' },
+  'moon-calendar': { title: 'Какая сегодня Луна', text: 'Фаза и знак Луны на каждый день: для любви, денег, стрижки и отдыха.', btn: 'Открыть календарь' },
+  venus: { title: 'В каком знаке ваша Венера', text: 'Как вы любите, что вас притягивает и какой стиль вам идёт. Нужна только дата рождения.', btn: 'Узнать свою Венеру' },
+  lilith: { title: 'В каком знаке ваша Лилит', text: 'Что вы в себе прячете и какая сила за этим стоит. Нужна только дата рождения.', btn: 'Узнать свою Лилит' },
+  'goddess-test': { title: 'Тест «Какая ты богиня»', text: 'Тест из 10 вопросов: Афродита, Артемида, Геката или кто-то ещё.', btn: 'Пройти тест' },
+  'love-match': { title: 'Подходите ли вы друг другу', text: 'Сравните Венеру и Луну по двум датам рождения.', btn: 'Проверить пару' },
+  'personal-year': { title: 'Ваш личный год 2027', text: 'О чём будет год именно для вас. Считается по дню и месяцу рождения.', btn: 'Узнать свой год' },
+  matrix: { title: 'Ваша матрица судьбы', text: 'Арканы по дате рождения: характер, таланты и задачи.', btn: 'Рассчитать матрицу' },
+} as const;
+type Tool = keyof typeof tools;
+
+const bySlug: [RegExp, Tool][] = [
+  [/lilith|chiron|12th-house/, 'lilith'],
+  [/privorot|descendant/, 'love-match'],
+  [/personal-year|destiny-number|saturn-askiza|fire-goat|fire-horse/, 'personal-year'],
+  [/nodes/, 'matrix'],
+  [/moon-cycle|moon-relaxation|hair-growth/, 'moon-calendar'],
+];
+const byCategory: Record<string, Tool> = {
+  tarot: 'card-of-the-day', demons: 'goddess-test', myths: 'goddess-test', rituals: 'moon-calendar',
+  karma: 'matrix', horoscope: 'venus', planets: 'venus', money: 'venus',
+};
+const key = bySlug.find(([re]) => re.test(slug))?.[1] ?? byCategory[category] ?? 'card-of-the-day';
+const tool = tools[key];
+---
+<aside class="tool-cta">
+  <div>
+    <p class="tool-cta__title">{tool.title}</p>
+    <p class="tool-cta__text">{tool.text}</p>
+  </div>
+  <a href={`/${key}/`} class="btn btn--primary">{tool.btn}</a>
+</aside>
+
+<style>
+.tool-cta { display: flex; align-items: center; justify-content: space-between; gap: 16px 28px; margin-top: 36px; padding: 22px 24px; background: var(--white); border: 1px solid rgba(180, 151, 93, 0.45); border-radius: 16px; }
+.tool-cta .tool-cta__title { font-family: var(--font-family-serif); font-size: 1.5rem; font-weight: 600; line-height: 1.2; margin: 0 0 6px; }
+.tool-cta .tool-cta__text { margin: 0; }
+.tool-cta .btn { flex: none; }
+@media (max-width: 600px) {
+  .tool-cta { flex-direction: column; align-items: stretch; padding: 18px; }
+}
+</style>
