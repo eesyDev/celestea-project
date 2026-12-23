@@ -188,3 +188,30 @@ html body article table td a { text-decoration: underline; text-underline-offset
 html body .article-content blockquote { margin: 16px 0; padding: 4px 0 4px 20px; }
 html body .article-content blockquote p:last-child { margin-bottom: 0; }
 html body .article-content table :is(th, td) { padding-top: 8px; padding-bottom: 8px; line-height: 1.45; }
+
+/* Меню: группа «Калькуляторы» */
+html body .burger { padding: 0; border: 0; background: none; cursor: pointer; }
+html body .nav-group summary { cursor: pointer; list-style: none; }
+html body .nav-group summary::-webkit-details-marker { display: none; }
+html body .nav-group summary::after { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 2px 3px 8px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+html body .nav-group[open] summary::after { transform: rotate(-135deg); margin-bottom: 0; }
+@media (min-width: 921px) {
+  html body .nav-group { position: relative; }
+  html body .nav-group .nav-group__list { position: absolute; z-index: 20; top: calc(100% + 12px); left: -20px; display: grid; gap: 0; min-width: 250px; padding: 10px 0; background: var(--white); border: 1px solid rgba(180, 151, 93, 0.45); border-radius: var(--r); box-shadow: 0 12px 32px rgba(33, 33, 44, 0.12); }
+  html body .nav-group__list a { display: block; padding: 8px 20px; }
+  html body .nav-group__list a:is(:hover, :focus-visible) { background: var(--light-gold); }
+}
+@media (max-width: 920px) {
+  html body .header .slide-menu .nav-overlay { gap: 16px; padding: 64px 28px 40px; font-size: 1.25rem; overflow-y: auto; }
+  html body .nav-group .nav-group__list { display: grid; gap: 12px; margin-top: 14px; padding-left: 16px; border-left: 1px solid var(--gold); font-size: 1.0625rem; }
+
+  /* Круг зодиака рядом с текстом, а не под ним */
+  html body .hero__wrapper { gap: 24px; }
+  html body .hero__info { flex: 1; max-width: none; }
+  html body .hero__illustration { position: static; flex: none; max-width: 34%; opacity: 1; }
+}
+@media (max-width: 600px) {
+  html body .hero__wrapper { flex-direction: column; }
+  html body .hero__illustration { max-width: 190px; }
+  html body .article-hero-img { height: 190px; object-fit: cover; }
+}

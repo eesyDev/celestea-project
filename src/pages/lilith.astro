@@ -76,7 +76,7 @@ const faqItems = [
       <section class="calc__text">
         <h2>Лилит в знаках зодиака: таблица</h2>
         <div class="calc__scroll">
-          <table>
+          <table class="calc__stack">
             <thead><tr><th>Лилит</th><th>Образ</th><th>В чём сила</th></tr></thead>
             <tbody>{signs.map((s) => <tr><td><a href={`#${s.slug}`}>{s.prep}</a></td><td>{s.nick}</td><td>{s.power.split('. ')[0].replace(/\.$/, '')}</td></tr>)}</tbody>
           </table>

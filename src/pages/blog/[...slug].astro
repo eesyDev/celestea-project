@@ -4,6 +4,7 @@ import MainLayout from '../../layouts/MainLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import PostCard from '../../components/PostCard.astro';
+import ToolCta from '../../components/ToolCta.astro';
 
 // 1. Astro генерирует пути для всех статей
 export async function getStaticPaths() {
@@ -67,6 +68,8 @@ const relatedPosts = [...sameCategory.slice(here + 1), ...sameCategory.slice(0, 
                 )}
 
                 <Content />
+
+                <ToolCta slug={slug} category={entry.data.category} />
 
                 <div class="article-author">
                     <img src="/favicon.png" alt="Celestea" class="article-author__avatar" />

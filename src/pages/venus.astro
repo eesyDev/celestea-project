@@ -83,7 +83,7 @@ const faqItems = [
       <section class="calc__text">
         <h2>Венера в знаках зодиака: таблица</h2>
         <div class="calc__scroll">
-          <table>
+          <table class="calc__stack">
             <thead><tr><th>Венера</th><th>Образ</th><th>Что привлекает</th></tr></thead>
             <tbody>{venusSigns.map((s) => <tr><td><a href={`#${s.slug}`}>{s.prep}</a></td><td>{s.nick}</td><td>{s.attracts.split('. ')[0].replace(/\.$/, '')}</td></tr>)}</tbody>
           </table>

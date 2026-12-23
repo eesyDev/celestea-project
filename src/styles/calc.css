@@ -45,6 +45,12 @@
 .calc__faq { margin-top: 18px; }
 .calc__faq h3 { font-size: 1.0625rem; color: inherit; }
 @media (max-width: 640px) {
+  .calc__stack thead { position: absolute; clip-path: inset(50%); }
+  .calc__stack, .calc__stack tbody { display: block; }
+  .calc__stack tr { display: flex; flex-wrap: wrap; gap: 2px 10px; padding: 12px 0; border-bottom: 1px solid rgba(180, 151, 93, 0.35); }
+  .calc__stack td { padding: 0; border: 0; }
+  .calc__stack td:nth-child(2) { font-weight: 600; }
+  .calc__stack td:nth-child(3) { flex-basis: 100%; }
   .calc { padding-top: 28px; }
   .calc h2 { font-size: 1.625rem; }
   .calc__form { padding: 20px; }
