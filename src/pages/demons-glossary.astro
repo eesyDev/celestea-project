@@ -6,9 +6,6 @@ import { demons, groupByLetter, getLetters } from '../data/demons';
 
 const grouped = groupByLetter(demons);
 const letters = getLetters(demons);
-
-// Все буквы русского алфавита для навигации
-const alphabet = ['А','Б','В','Г','Д','Е','Ж','З','И','К','Л','М','Н','О','П','Р','С','Т','У','Ф','Х','Ц','Ч','Ш','Щ','Э','Ю','Я'];
 ---
 
 <MainLayout
@@ -17,97 +14,63 @@ const alphabet = ['А','Б','В','Г','Д','Е','Ж','З','И','К','Л','М','�
 >
   <Header />
 
-  <main class="py-12">
+  <main class="demons">
     <div class="container">
+      <header class="demons__head">
+        <p class="pre-title">Мифология</p>
+        <h1 class="h1">Словарь демонов</h1>
+        <p>Алфавитный указатель сущностей из гримуарной традиции: Гоэтия, Псевдомонархия демонов, Инфернальный словарь де Планси. Словарь пополняется.</p>
+      </header>
 
-      <!-- Hero -->
-      <div class="max-w-2xl mx-auto text-center mb-10">
-        <h1 class="h1 mb-4">Словарь демонов</h1>
-        <p class="text-gray-500 text-lg leading-relaxed">
-          Алфавитный указатель сущностей из гримуарной традиции: Гоэтия, Псевдомонархия демонов, Инфернальный словарь де Планси. Словарь пополняется.
-        </p>
-      </div>
+      <nav class="demons__abc" aria-label="Алфавит">
+        {letters.map((letter) => <a href={`#letter-${letter}`}>{letter}</a>)}
+      </nav>
 
-      <!-- Alphabet nav -->
-      <div class="sticky top-0 z-10 bg-white/90 backdrop-blur border-b border-purple-100 py-3 mb-10">
-        <div class="flex flex-wrap justify-center gap-1 px-4">
-          {alphabet.map(letter => {
-            const active = letters.includes(letter);
-            return active ? (
-              <a
-                href={`#letter-${letter}`}
-                class="w-9 h-9 flex items-center justify-center rounded-lg text-sm font-semibold transition-colors bg-purple-100 text-purple-800 hover:bg-purple-700 hover:text-white"
-              >
-                {letter}
-              </a>
-            ) : (
-              <span class="w-9 h-9 flex items-center justify-center rounded-lg text-sm text-gray-300 cursor-default">
-                {letter}
-              </span>
-            );
-          })}
-        </div>
-      </div>
-
-      <!-- Sections by letter -->
-      <div class="max-w-4xl mx-auto space-y-14">
-        {letters.map(letter => (
-          <section id={`letter-${letter}`} class="scroll-mt-20">
-            <!-- Letter heading -->
-            <div class="flex items-center gap-4 mb-6">
-              <span class="text-5xl font-bold text-purple-200 leading-none select-none">{letter}</span>
-              <div class="flex-1 h-px bg-purple-100"></div>
-            </div>
-
-            <!-- Cards grid -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {grouped[letter].map(demon => (
-                <div class="bg-white rounded-2xl border border-purple-100 shadow-sm p-5 flex flex-col gap-3 hover:border-purple-300 hover:shadow-md transition-all">
-                  <!-- Name + rank -->
-                  <div>
-                    <div class="flex items-start justify-between gap-2">
-                      <h2 class="font-bold text-gray-900 text-base leading-tight">{demon.name}</h2>
-                      {demon.slug && (
-                        <a
-                          href={`/blog/${demon.slug}/`}
-                          class="flex-shrink-0 text-xs text-purple-500 hover:text-purple-700 font-medium underline underline-offset-2"
-                        >
-                          Подробнее →
-                        </a>
-                      )}
-                    </div>
-                    {demon.nameEn && (
-                      <p class="text-xs text-gray-400 mt-0.5">{demon.nameEn}</p>
-                    )}
-                  </div>
-
-                  {demon.rank && (
-                    <span class="inline-flex self-start items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-50 text-purple-700 border border-purple-200">
-                      {demon.rank}
-                    </span>
-                  )}
-
-                  <p class="text-sm text-gray-600 leading-relaxed">{demon.sphere}</p>
-
-                  {demon.appearance && (
-                    <p class="text-xs text-gray-400 italic border-l-2 border-purple-100 pl-3">
-                      {demon.appearance}
-                    </p>
-                  )}
-                </div>
-              ))}
-            </div>
-          </section>
-        ))}
-      </div>
-
-      <!-- Bottom note -->
-      <p class="text-center text-sm text-gray-400 mt-16 max-w-md mx-auto">
-        Глоссарий пополняется. Все карточки основаны на текстах гримуаров и академических исследованиях по демонологии.
-      </p>
-
+      {letters.map((letter) => (
+        <section id={`letter-${letter}`} class="demons__letter">
+          <p class="demons__sign" aria-hidden="true">{letter}</p>
+          <div class="demons__grid">
+            {grouped[letter].map((demon) => (
+              <article class="demon">
+                <h2>{demon.name}</h2>
+                <p class="demon__meta">{[demon.nameEn, demon.rank].filter(Boolean).join(' · ')}</p>
+                <p>{demon.sphere}</p>
+                {demon.appearance && <p class="demon__look">{demon.appearance}</p>}
+                {demon.slug && <a href={`/blog/${demon.slug}/`} aria-label={`Подробнее: ${demon.name}`}>Подробнее</a>}
+              </article>
+            ))}
+          </div>
+        </section>
+      ))}
     </div>
   </main>
 
   <Footer />
 </MainLayout>
+
+<style>
+.demons { padding: 28px 0 56px; }
+.demons__head { max-width: 620px; margin: 0 auto 22px; text-align: center; }
+.demons__head h1 { margin: 4px 0 10px; }
+.demons__abc { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 10px 0; background: var(--beige); }
+.demons__abc a { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid var(--gold); border-radius: 50%; font-weight: 500; transition: background-color .2s, color .2s; }
+.demons__abc a:hover { background: var(--gold); color: #fff; }
+.demons__letter { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 16px; margin-top: 28px; scroll-margin-top: 72px; }
+.demons__sign { font-family: var(--font-family-serif); font-size: 3rem; font-weight: 600; line-height: 1; color: var(--gold); }
+.demons__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.demon { display: flex; flex-direction: column; gap: 8px; padding: 18px 20px; border-radius: 16px; background: var(--white); font-size: 0.9375rem; }
+.demon p { line-height: 1.55; }
+html body .demon h2 { font-size: 1.375rem; }
+.demon .demon__meta { margin-top: -4px; font-size: 0.8125rem; color: #7d6633; }
+.demon .demon__look { font-family: var(--font-family-serif); font-size: 1.0625rem; font-style: italic; line-height: 1.35; }
+.demon a { margin-top: auto; padding-top: 4px; font-weight: 500; color: #7d6633; text-decoration: underline; text-underline-offset: 3px; }
+.demon a:hover { color: var(--orange); }
+@media (max-width: 1000px) { .demons__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .demons__abc { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; }
+  .demons__abc a { flex: none; }
+  .demons__letter { grid-template-columns: minmax(0, 1fr); gap: 8px; scroll-margin-top: 64px; }
+  .demons__sign { font-size: 2.25rem; }
+  .demons__grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+}
+</style>
