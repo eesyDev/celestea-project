@@ -48,11 +48,18 @@ async function draw(card: StoryCard): Promise<Blob> {
   } else if (card.symbol) {
     // у Cormorant старостильные цифры: 11 читается как II
     x.font = '400 380px "Times New Roman", "Noto Serif", serif';
+    // Длинный символ (например, 82%) вписываем в круг
+    const wide = x.measureText(card.symbol).width;
+    if (wide > 470) x.font = `400 ${Math.floor((380 * 470) / wide)}px "Times New Roman", "Noto Serif", serif`;
     const m = x.measureText(card.symbol);
     x.fillText(card.symbol, 540, 600 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
   }
   x.fillStyle = '#B4975D'; x.font = `600 60px ${SERIF}`; x.fillText(card.top, 540, 190);
-  x.fillStyle = '#21212C'; x.font = `600 116px ${SERIF}`; x.fillText(card.title, 540, 1090, 880);
+  x.fillStyle = '#21212C'; x.font = `600 116px ${SERIF}`;
+  // Длинный заголовок уменьшаем, а не сжимаем по ширине
+  const titleWidth = x.measureText(card.title).width;
+  if (titleWidth > 860) x.font = `600 ${Math.floor((116 * 860) / titleWidth)}px ${SERIF}`;
+  x.fillText(card.title, 540, 1090, 880);
   x.fillStyle = '#EC4400'; x.font = '400 40px Inter, sans-serif'; x.fillText(card.nick.toUpperCase(), 540, 1170, 880);
   x.fillStyle = '#21212C'; x.font = `500 58px ${SERIF}`;
   wrap(x, card.text, 800).forEach((l, n) => x.fillText(l, 540, 1310 + n * 74));

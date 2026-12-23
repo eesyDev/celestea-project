@@ -178,3 +178,4 @@ html body :is(.compat-grid, .compat-zodiac-grid) { border-color: rgba(180, 151, 
 /* Статьи: ровные цифры в заголовках, видимые ссылки в списках */
 html body .article-content :is(h1, h2, h3) { font-variant-numeric: lining-nums; }
 html body .article-content li a { text-decoration: underline; text-underline-offset: 3px; }
+html body .compat-date-link { text-decoration: underline; text-underline-offset: 3px; }
