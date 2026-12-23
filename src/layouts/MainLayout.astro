@@ -13,7 +13,7 @@ interface Props {
     breadcrumbs?: Array<{name: string; url: string}>;
     tags?: string[];
     faqItems?: Array<{question: string; answer: string}>;
-    pageType?: 'WebPage' | 'AboutPage' | 'ContactPage' | 'CollectionPage';
+    pageType?: 'WebPage' | 'AboutPage' | 'ContactPage' | 'CollectionPage' | 'ProfilePage';
 }
 
 const {
@@ -69,6 +69,7 @@ const graph: object[] = [
         publisher: { '@id': orgId },
         inLanguage: 'ru-RU',
         ...(dateModified ? { dateModified: dateModified.toISOString() } : {}),
+        ...(pageType === 'ProfilePage' ? { mainEntity: { '@id': authorId } } : {}),
     },
 ];
 
@@ -85,14 +86,19 @@ if (breadcrumbs && breadcrumbs.length > 0) {
     });
 }
 
-if (type === 'article') {
+if (type === 'article' || pageType === 'ProfilePage') {
     graph.push({
         '@type': 'Person',
         '@id': authorId,
         name: 'Алина Островерхова',
         url: `${siteUrl}author/`,
+        description: 'Автор Celestea. Больше девяти лет увлекается астрологией и мифами.',
+        knowsAbout: ['Астрология', 'Мифология', 'Демонология', 'Таро'],
         worksFor: { '@id': orgId },
     });
+}
+
+if (type === 'article') {
     graph.push({
         '@type': 'BlogPosting',
         '@id': `${pageUrl}#article`,
