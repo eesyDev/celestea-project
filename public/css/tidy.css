@@ -180,3 +180,6 @@ html body :is(.compat-grid, .compat-zodiac-grid) { border-color: rgba(180, 151, 
 html body .article-content :is(h1, h2, h3) { font-variant-numeric: lining-nums; }
 html body .article-content li a { text-decoration: underline; text-underline-offset: 3px; }
 html body .compat-date-link { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Ссылки в таблицах статей */
+html body article table td a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #b8955a; }
