@@ -8,6 +8,8 @@
       "destination": "https://celestea.xyz/$1",
       "permanent": true
     },
+    { "source": "/blog/askiza-2026-new-rules/", "destination": "/blog/saturn-askiza/", "permanent": true },
+    { "source": "/blog/asketh-intense/", "destination": "/blog/saturn-askiza/", "permanent": true },
     { "source": "/blog/lilith-doma/", "destination": "/blog/lilith-houses/", "permanent": true },
     { "source": "/blog/1/", "destination": "/blog/", "permanent": true },
     { "source": "/category/:category/1/", "destination": "/category/:category/", "permanent": true }
