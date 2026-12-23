@@ -52,7 +52,7 @@ const faqItems = [
       <section class="calc__text">
         <h2>Восемь богинь: таблица</h2>
         <div class="calc__scroll">
-          <table>
+          <table class="gt__table">
             <thead><tr><th>Богиня</th><th>Образ</th><th>В чём сила</th></tr></thead>
             <tbody>{list.map((g) => <tr><td><a href={`#${g.id}`}>{g.name}</a></td><td>{g.nick}</td><td>{g.power.replace(/\.$/, '')}</td></tr>)}</tbody>
           </table>
@@ -88,6 +88,16 @@ const faqItems = [
 <style is:global>
 .gt { max-width: 620px; }
 .gt__step { font-size: 0.875rem; color: #7d6633; }
+@media (max-width: 560px) {
+  .calc__text .gt__table { min-width: 0; width: 100%; }
+  .calc__text .gt__table :is(tbody, tr) { display: block; }
+  .calc__text .gt__table thead { display: none; }
+  .calc__text .gt__table tr { padding: 10px 0; }
+  .calc__text .gt__table td { display: inline; padding: 0 8px 0 0; border: 0; }
+  .calc__text .gt__table td:nth-child(2) { font-weight: 600; }
+  .calc__text .gt__table td:last-child { display: block; padding-top: 4px; }
+  .calc__text .gt__table tr { border-bottom: 1px solid var(--light-gold); }
+}
 .gt__bar { height: 4px; margin: 8px 0 22px; background: var(--light-gold); border-radius: 4px; overflow: hidden; }
 .gt__bar span { display: block; width: 0; height: 100%; background: var(--gold); transition: width .25s; }
 .gt__q { margin-bottom: 18px; outline: none; }
