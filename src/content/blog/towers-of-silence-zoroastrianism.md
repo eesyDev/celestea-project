@@ -65,10 +65,10 @@ slug: "towers-of-silence-zoroastrianism"
 
 ## Башни Индии: Мумбаи и живая традиция
 
-  <figure>
-    <img src="/assets/img/blog/tower.jpg" alt="Круглая каменная башня молчания среди деревьев" />
-    <figcaption>Каменная башня молчания среди деревьев.</figcaption>
-  </figure>
+<figure class="article-figure">
+<img class="article-figure__img" src="/assets/img/blog/tower.jpg" alt="Круглая каменная башня молчания среди деревьев" loading="lazy" />
+<figcaption>Каменная башня молчания среди деревьев.</figcaption>
+</figure>
 
 Самые известные действующие башни молчания находятся в **Мумбаи** — в районе Малабар-Хилл, в самом центре города. Это, наверное, самый неожиданный факт для тех, кто слышит об этой традиции впервые: прямо посреди одного из крупнейших мегаполисов мира, в окружении небоскрёбов и городского шума — стоят башни молчания, которые до сих пор используются. В описании XIX века их пять.
 
@@ -91,10 +91,10 @@ slug: "towers-of-silence-zoroastrianism"
 Разводить грифов в неволе для башен тоже предлагали, но попытка не удалась. По сообщениям прессы, над Дунгарвади грифов не видели уже много лет. В самой Индии падение численности удалось остановить, и птицы медленно возвращаются.
 
 ## Иран: Язд и руины забытых дахм
-  <figure>
-    <img src="/assets/img/blog/st-iran.jpeg" alt="Башня молчания в Язде, Иран" />
-    <figcaption>Башня молчания в Язде, Иран.</figcaption>
-  </figure>
+<figure class="article-figure">
+<img class="article-figure__img" src="/assets/img/blog/yazd-tower-of-silence.jpg" alt="Башня молчания на холме в Язде, перед ней купол водохранилища и две ветровые башни" loading="lazy" />
+<figcaption>Башня молчания на холме в Язде, Иран. Впереди купол водохранилища с ветровыми башнями. Фото: <a href="https://commons.wikimedia.org/wiki/File:Tower_of_Silence_Wind_Towers_and_Ice_Chamber_Yazd_Iran_(cropped).jpg" rel="noopener">Julia Maudlin</a>, <a href="https://creativecommons.org/licenses/by/2.0/deed.ru" rel="license noopener">CC BY 2.0</a>, уменьшено.</figcaption>
+</figure>
 
 Иран — родина зороастризма. И хотя сегодня зороастрийцев здесь осталось около 25–30 тысяч человек, следы их присутствия здесь повсюду.
 
