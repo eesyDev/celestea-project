@@ -30,11 +30,12 @@ function extractFAQ(body: string): Array<{question: string; answer: string}> {
 const faqItems = extractFAQ(entry.body);
 const slug = entry.data.slug ?? entry.slug;
 const allPosts = await getCollection('blog');
-const relatedPosts = allPosts
-  .filter(post => post.slug !== entry.slug)
+const sameCategory = allPosts
   .filter(post => post.data.category === entry.data.category)
-  .sort((a, b) => new Date(b.data.pubDate).getTime() - new Date(a.data.pubDate).getTime())
-  .slice(0, 3);
+  .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime() || a.slug.localeCompare(b.slug));
+// Следующие три по кругу: так на каждую статью рубрики кто-то ссылается
+const here = sameCategory.findIndex(post => post.slug === entry.slug);
+const relatedPosts = [...sameCategory.slice(here + 1), ...sameCategory.slice(0, here)].slice(0, 3);
 ---
 
 <MainLayout

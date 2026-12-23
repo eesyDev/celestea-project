@@ -2,8 +2,11 @@
 import { getCollection } from 'astro:content';
 
 const allPosts = await getCollection('blog');
+// По одной свежей статье из рубрики, чтобы одна тема не занимала весь блок
+const seen = new Set<string>();
 const latestPosts = allPosts
     .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+    .filter((p) => !seen.has(p.data.category) && seen.add(p.data.category))
     .slice(0, 4);
 ---
 
