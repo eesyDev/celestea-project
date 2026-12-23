@@ -32,7 +32,7 @@ import Footer from '../components/Footer.astro';
                     <li>Аудитория: Женщины 25-45 лет</li>
                     <li>Тематика: Астрология, Психология, Эзотерика</li>
                 </ul>
-                <p>По вопросам медиакита и прайса пишите с пометкой <strong>"Реклама"</strong>.</p>
+                <p>По вопросам медиакита и прайса пишите с пометкой <strong>«Реклама»</strong>.</p>
             </article>
         </div>
 
@@ -62,22 +62,22 @@ import Footer from '../components/Footer.astro';
     }
 
     .contact-block {
-        background: #f8f9fa;
+        background: var(--white);
         padding: 30px;
-        border-radius: 12px;
-        border: 1px solid #eee;
+        border-radius: 16px;
+        border: 1px solid transparent;
     }
 
     .contact-block.highlight {
-        background: #fff8f0; /* Легкий оранжевый оттенок, намек на бизнес */
-        border-color: #ffeeba;
+        background: transparent;
+        border-color: var(--gold);
     }
 
     .email-link {
         display: inline-block;
         font-size: 1.5rem;
         font-weight: bold;
-        color: #8B5CF6;
+        color: #7d6633;
         text-decoration: none;
         margin: 15px 0;
         border-bottom: 2px solid transparent;
@@ -85,12 +85,12 @@ import Footer from '../components/Footer.astro';
     }
 
     .email-link:hover {
-        border-bottom-color: #8B5CF6;
+        border-bottom-color: var(--gold);
     }
 
     .note {
         font-size: 0.9rem;
-        color: #666;
+        opacity: 0.75;
     }
 
     .socials-section {
@@ -118,12 +118,12 @@ import Footer from '../components/Footer.astro';
     }
 
     .social-btn.telegram {
-        background: #0088cc;
-        color: white;
+        background: var(--blue);
+        color: var(--white);
     }
 
-    .social-btn.vk {
-        background: #0077FF;
-        color: white;
+    .social-btn:focus-visible, .email-link:focus-visible {
+        outline: 2px solid var(--orange);
+        outline-offset: 3px;
     }
 </style>
