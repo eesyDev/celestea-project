@@ -1,0 +1,207 @@
+---
+import '../styles/calc.css';
+import MainLayout from '../layouts/MainLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { venusSigns } from '../data/venusSigns';
+import { lilithSigns } from '../data/lilithSigns';
+import { lilithIngresses, lilithSign, YEAR_FROM, YEAR_TO } from '../scripts/lilith';
+
+const MSK = 3 * 3600000;
+const months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+const long = (t: number) => { const d = new Date(t + MSK); return `${d.getUTCDate()} ${months[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+const signs = venusSigns.map((v, i) => ({ slug: v.slug, name: v.name, prep: v.prep, img: v.img, ...lilithSigns[i] }));
+const ingresses = lilithIngresses(1959, 2030);
+const periods = ingresses.slice(0, -1).map((p, i) => ({ ...p, end: ingresses[i + 1].t }));
+const decades = [1960, 1970, 1980, 1990, 2000, 2010, 2020].map((from) => ({
+  from, rows: periods.filter((p) => { const y = new Date(p.t + MSK).getUTCFullYear(); return y >= from && y < from + 10; }),
+}));
+const now2027 = signs[lilithSign(Date.UTC(2027, 0, 1) - MSK)];
+const move2027 = lilithIngresses(2027, 2027).filter((p) => new Date(p.t + MSK).getUTCFullYear() === 2027);
+
+const faqItems = [
+  { question: 'Как узнать Лилит по дате рождения?', answer: 'Введите дату в калькулятор: он покажет, в каком знаке зодиака была Чёрная Луна в этот день. Время нужно, только если в этот день Лилит меняла знак.' },
+  { question: 'Сколько Лилит находится в одном знаке?', answer: 'Средняя Лилит проводит в знаке примерно 9 месяцев и обходит весь зодиак почти за 9 лет. Поэтому у ровесниц она часто в одном знаке.' },
+  { question: 'Почему другой сайт показывает другой знак Лилит?', answer: 'Скорее всего, там считают истинную Лилит. Она колеблется вокруг средней, и разница доходит до 30 градусов, то есть до целого знака. Наш калькулятор использует среднюю.' },
+  { question: 'Как узнать дом Лилит?', answer: 'Для дома нужны точное время и место рождения и полная натальная карта. По одной дате можно определить только знак.' },
+  { question: 'Лилит в карте — это плохо?', answer: 'Нет. Чёрная Луна есть в карте каждого человека. В астрологии её читают как теневую тему: в ней есть и ловушка, и сила. Это символ, а не приговор.' },
+];
+---
+
+<MainLayout
+  title="Лилит по дате рождения: калькулятор Чёрной Луны | Celestea"
+  description="Узнайте знак своей Лилит: бесплатный калькулятор Чёрной Луны по дате рождения. Тень, ловушка и сила для 12 знаков, таблица по годам и карточка для сторис."
+  breadcrumbs={[{ name: 'Главная', url: '/' }, { name: 'Лилит по дате рождения', url: '/lilith/' }]}
+  faqItems={faqItems}
+>
+  <Header />
+  <main class="calc">
+    <div class="container">
+      <header class="calc__head">
+        <p class="pre-title">Калькулятор</p>
+        <h1 class="h1">Лилит по дате рождения</h1>
+        <p class="calc__lead">Чёрная Луна Лилит показывает вашу теневую сторону: что вы в себе прячете и какая сила за этим стоит. Введите дату рождения, чтобы узнать её знак.</p>
+      </header>
+
+      <form id="lilith-form" class="calc__form ym-hide-content" novalidate>
+        <fieldset>
+          <legend>Дата рождения</legend>
+          <div class="calc__row">
+            <label><span>День</span><select id="v-day" class="ym-disable-keys"><option value="">—</option>{Array.from({ length: 31 }, (_, i) => <option value={i + 1}>{i + 1}</option>)}</select></label>
+            <label><span>Месяц</span><select id="v-month" class="ym-disable-keys"><option value="">—</option>{months.map((m, i) => <option value={i}>{m}</option>)}</select></label>
+            <label><span>Год</span><input id="v-year" class="ym-disable-keys" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1992" /></label>
+          </div>
+        </fieldset>
+        <details class="calc__more">
+          <summary>Знаю время рождения</summary>
+          <div class="calc__row calc__row--two">
+            <label><span>Время</span><input id="v-time" class="ym-disable-keys" type="time" /></label>
+            <label><span>Часовой пояс</span><select id="v-tz">{Array.from({ length: 25 }, (_, i) => i - 12).map((z) => <option value={z} selected={z === 3}>UTC{z >= 0 ? '+' : '−'}{Math.abs(z)}{z === 3 ? ' (Москва)' : ''}</option>)}</select></label>
+          </div>
+        </details>
+        <button type="submit" class="btn btn--primary">Узнать мою Лилит</button>
+        <p id="v-error" class="calc__error" role="alert" hidden></p>
+        <p class="calc__privacy">Расчёт идёт в вашем браузере. Дату мы не сохраняем и никуда не отправляем.</p>
+      </form>
+
+      <section id="lilith-result" class="calc__result" tabindex="-1" aria-live="polite" hidden></section>
+
+      <section class="calc__text">
+        <h2>Что такое Лилит в натальной карте</h2>
+        <p><strong>Лилит, или Чёрная Луна, — это апогей лунной орбиты: точка, где Луна дальше всего от Земли.</strong> Это не планета, увидеть её нельзя, только рассчитать.</p>
+        <p>Калькулятор определяет <strong>среднюю Лилит</strong> в тропическом зодиаке, с {YEAR_FROM} по {YEAR_TO} год. Мы сверили расчёт со Swiss Ephemeris, на которой работают многие астрологические программы.</p>
+        <p>Положение точки — это математика. А её значение — астрологическая традиция, причём молодая: имя Лилит закрепилось за апогеем в XX веке. Откуда взялся сам образ, читайте в статье <a href="/blog/lilith-dark-side/">«Лилит: кто она на самом деле»</a>.</p>
+      </section>
+
+      <section class="calc__text">
+        <h2>Лилит в знаках зодиака: таблица</h2>
+        <div class="calc__scroll">
+          <table>
+            <thead><tr><th>Лилит</th><th>Образ</th><th>В чём сила</th></tr></thead>
+            <tbody>{signs.map((s) => <tr><td><a href={`#${s.slug}`}>{s.prep}</a></td><td>{s.nick}</td><td>{s.power.split('. ')[0].replace(/\.$/, '')}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="calc__signs">
+        {signs.map((s) => (
+          <article id={s.slug} class="calc-item">
+            <img src={`/assets/img/${s.img}.png`} alt="" width="72" height="72" loading="lazy" />
+            <h2>Лилит {s.prep}: {s.nick.toLowerCase()}</h2>
+            <div class="calc-item__body">
+              <h3>Теневая тема</h3><p>{s.theme}</p>
+              <h3>Ловушка</h3><p>{s.trap}</p>
+              <h3>Сила</h3><p>{s.power}</p>
+              <h3>Вопрос себе</h3><p>{s.ask}</p>
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <section class="calc__text">
+        <h2>Лилит в 2027 году</h2>
+        <p>Год Чёрная Луна начинает {now2027.prep}. {move2027.map((p) => `${long(p.t)} она переходит в знак ${signs[p.sign].name}. `)}Дата московская.</p>
+      </section>
+
+      <section class="calc__text">
+        <h2>Таблица Лилит по годам рождения</h2>
+        <p>Найдите период, в который попадает ваш день рождения. Даты перехода указаны по московскому времени (UTC+3).</p>
+        {decades.map((d) => (
+          <details class="calc__decade">
+            <summary>{d.from}–{d.from + 9}</summary>
+            <div class="calc__scroll">
+              <table>
+                <thead><tr><th>С</th><th>До</th><th>Лилит</th></tr></thead>
+                <tbody>{d.rows.map((p) => <tr><td>{long(p.t)}</td><td>{long(p.end)}</td><td>{signs[p.sign].prep}</td></tr>)}</tbody>
+              </table>
+            </div>
+          </details>
+        ))}
+      </section>
+
+      <section class="calc__text">
+        <h2>Часто задаваемые вопросы</h2>
+        {faqItems.map((f) => <div class="calc__faq"><h3>{f.question}</h3><p>{f.answer}</p></div>)}
+        <p>Дальше по теме: <a href="/blog/lilith-houses/">Лилит в 12 домах</a>, <a href="/venus/">Венера по дате рождения</a>, <a href="/love-match/">совместимость по датам</a>.</p>
+      </section>
+    </div>
+  </main>
+  <Footer />
+</MainLayout>
+
+<script>
+import { venusSigns } from '../data/venusSigns';
+import { lilithSigns } from '../data/lilithSigns';
+import { cardButton } from '../scripts/storyCard';
+import { lilithChange, lilithSign, YEAR_FROM, YEAR_TO } from '../scripts/lilith';
+
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const form = $<HTMLFormElement>('lilith-form');
+const out = $('lilith-result');
+const err = $('v-error');
+const HOUR = 3600000;
+
+const el = (tag: string, cls = '', text = '') => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text) n.textContent = text;
+  return n;
+};
+const fail = (msg: string) => { err.textContent = msg; err.hidden = false; out.hidden = true; };
+
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  err.hidden = true;
+  const dayRaw = $<HTMLSelectElement>('v-day').value;
+  const monthRaw = $<HTMLSelectElement>('v-month').value;
+  const yearRaw = $<HTMLInputElement>('v-year').value.trim();
+  if (!dayRaw || !monthRaw || !/^\d{4}$/.test(yearRaw)) return fail('Укажите день, месяц и год рождения, год четырьмя цифрами.');
+  const [d, m, y] = [Number(dayRaw), Number(monthRaw), Number(yearRaw)];
+  const midnight = Date.UTC(y, m, d);
+  if (new Date(midnight).getUTCDate() !== d) return fail('Такой даты нет в календаре. Проверьте день и месяц.');
+  if (y < YEAR_FROM || y > YEAR_TO) return fail(`Калькулятор работает для дат с ${YEAR_FROM} по ${YEAR_TO} год.`);
+
+  let from = midnight - Number($<HTMLSelectElement>('v-tz').value) * HOUR;
+  let to = from + 24 * HOUR - 1;
+  const time = $<HTMLInputElement>('v-time').value;
+  if (time) {
+    const [hh, mm] = time.split(':').map(Number);
+    from = to = from + (hh * 60 + mm) * 60000;
+  }
+  // Лилит движется медленно: у границы знака час-другой неточности уже важны, поэтому показываем оба знака
+  const slack = time ? 3 * HOUR : HOUR;
+  const change = lilithChange(from - slack, to + slack);
+  const signs = change !== null ? [lilithSign(from - slack), lilithSign(to + slack)] : [lilithSign(from)];
+  const note = change === null ? '' : time
+    ? `Вы родились почти в момент смены знака: Лилит переходила из знака ${venusSigns[signs[0]].name} в знак ${venusSigns[signs[1]].name}. Прочитайте оба описания.`
+    : `В этот день Лилит меняла знак: сначала была ${venusSigns[signs[0]].prep}, потом ${venusSigns[signs[1]].prep}. Укажите время рождения, чтобы узнать точнее.`;
+  if (change !== null && !time) form.querySelector('details')!.open = true;
+  render(signs, note);
+});
+
+function render(signs: number[], note: string) {
+  out.replaceChildren();
+  if (note) out.append(el('p', 'calc__note', note));
+  for (const i of signs) {
+    const v = venusSigns[i];
+    const s = lilithSigns[i];
+    const card = el('div', 'calc-card');
+    const img = el('img') as HTMLImageElement;
+    img.src = `/assets/img/${v.img}_2x.png`; img.alt = ''; img.width = 140; img.height = 140;
+    card.append(img, el('p', 'pre-title', s.nick), el('h2', '', `Ваша Лилит ${v.prep}`), el('p', 'calc-card__quote', s.card));
+    const grid = el('div', 'calc-card__grid');
+    for (const [h, t] of [['Теневая тема', s.theme], ['Ловушка', s.trap], ['Сила', s.power], ['Вопрос себе', s.ask]]) {
+      const b = el('div'); b.append(el('h3', '', h), el('p', '', t)); grid.append(b);
+    }
+    card.append(grid);
+    card.append(...cardButton({
+      top: 'Моя Лилит', title: v.prep, nick: s.nick, text: s.card,
+      image: `/assets/img/${v.img}_2x.png`, footer: 'Узнать свою: celestea.xyz/lilith', fileName: `lilith-${v.slug}.png`,
+    }));
+    out.append(card);
+  }
+  out.hidden = false;
+  out.focus({ preventScroll: true });
+  out.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+}
+</script>
