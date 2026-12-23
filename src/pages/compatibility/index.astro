@@ -28,6 +28,7 @@ const nameBySlug = Object.fromEntries(zodiacs.map(z => [z.slug, z.name]));
 <MainLayout
   title="Совместимость знаков зодиака — все пары | Celestea"
   description="Таблица совместимости всех знаков зодиака: любовь, дружба, работа. Выбери свою пару и узнай, насколько вы совместимы."
+  breadcrumbs={[{ name: 'Главная', url: '/' }, { name: 'Совместимость', url: '/compatibility/' }]}
 >
   <Header />
 

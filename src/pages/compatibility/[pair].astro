@@ -64,7 +64,15 @@ const names = same ? twins[data.sign1] : `${data.sign1_name} и ${data.sign2_nam
 const renderStars = (score: number) => '★'.repeat(score) + '☆'.repeat(5 - score);
 ---
 
-<MainLayout title={data.seo_title} description={data.seo_desc}>
+<MainLayout
+  title={data.seo_title}
+  description={data.seo_desc}
+  breadcrumbs={[
+    { name: 'Главная', url: '/' },
+    { name: 'Совместимость', url: '/compatibility/' },
+    { name: `${data.sign1_name} и ${data.sign2_name}`, url: `/compatibility/${data.pair}/` },
+  ]}
+>
   <Header />
 
   <main class="compat-page">
