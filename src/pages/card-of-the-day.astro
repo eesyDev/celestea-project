@@ -1,0 +1,193 @@
+---
+import '../styles/calc.css';
+import MainLayout from '../layouts/MainLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { ARCANA_DAY, cardImage } from '../data/arcana';
+
+const faqItems = [
+  { question: 'Как работает карта дня?', answer: 'Вы выбираете одну из трёх закрытых карт, и браузер случайно вытягивает один из 22 старших арканов. У каждой карты одинаковый шанс выпасть. До полуночи карта остаётся вашей: если вернуться на страницу, вы увидите её же.' },
+  { question: 'Можно ли вытянуть вторую карту?', answer: 'По традиции карту дня тянут один раз. Если ответ не понравился, полезнее подумать почему, чем искать другой. Новая карта откроется завтра.' },
+  { question: 'Что делать, если выпала Смерть, Башня или Дьявол?', answer: 'Не пугаться. Смерть говорит о завершении этапа, Башня о правде, которая выходит наружу, Дьявол о привычках и соблазнах. Ни одна из этих карт не предсказывает беду.' },
+  { question: 'Когда лучше тянуть карту дня?', answer: 'Обычно это делают утром: карта задаёт тему, за которой интересно наблюдать. Можно и вечером, тогда она помогает подвести итог дня.' },
+];
+---
+
+<MainLayout
+  title="Карта дня Таро онлайн: вытянуть карту бесплатно | Celestea"
+  description="Вытяните карту дня Таро онлайн, бесплатно и без регистрации. Послание на сегодня, любовь, работа и совет. Значения всех 22 старших арканов."
+  breadcrumbs={[{ name: 'Главная', url: '/' }, { name: 'Карта дня', url: '/card-of-the-day/' }]}
+  faqItems={faqItems}
+>
+  <Header />
+  <main class="calc">
+    <div class="container">
+      <header class="calc__head">
+        <p class="pre-title">Таро</p>
+        <h1 class="h1">Карта дня</h1>
+        <p id="cd-lead" class="calc__lead">Подумайте о сегодняшнем дне и выберите карту, к которой тянется рука.</p>
+      </header>
+
+      <div id="cd-deck" class="deck">
+        {[1, 2, 3].map((n) => (
+          <button type="button" class="deck__card" aria-label={`Открыть карту ${n}`}>
+            <span class="deck__inner">
+              <span class="deck__back">
+                <svg viewBox="0 0 100 172" aria-hidden="true" fill="none" stroke="#B4975D">
+                  <rect x="6" y="6" width="88" height="160" rx="6" />
+                  <circle cx="50" cy="86" r="26" /><circle cx="50" cy="86" r="31" stroke-dasharray="1 4" />
+                  {Array.from({ length: 8 }, (_, i) => <path d="M50 66l3 20h-6z" fill="#B4975D" stroke="none" transform={`rotate(${i * 45} 50 86)`} />)}
+                  <path d="M50 22a9 9 0 1 0 8 13 7 7 0 1 1-8-13zM50 150a9 9 0 1 1-8-13 7 7 0 1 0 8 13z" fill="#B4975D" stroke="none" />
+                </svg>
+              </span>
+              <span class="deck__face"></span>
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <section id="cd-result" class="calc__result" tabindex="-1" aria-live="polite" hidden></section>
+
+      <section class="calc__text">
+        <h2>Что такое карта дня</h2>
+        <p><strong>Карта дня — это одна карта Таро, которую вытягивают, чтобы задать дню тему.</strong> Она не предсказывает события, а подсказывает, на что обратить внимание.</p>
+        <p>Здесь участвуют 22 старших аркана колоды Райдера—Уэйта, нарисованной Памелой Колман-Смит и вышедшей в 1909 году. Все карты читаются в прямом положении.</p>
+        <p>Попробуйте вечером вспомнить свою карту и спросить себя, в чём она отозвалась. Через пару недель таких записей вы будете понимать колоду лучше, чем после любого справочника.</p>
+      </section>
+
+      <section class="calc__text">
+        <h2>Значения всех 22 карт дня</h2>
+        <div class="arcana">
+          {ARCANA_DAY.map((a, i) => (
+            <article class="arcana__item" id={`card-${i}`}>
+              <img src={cardImage(i)} width="96" height="166" loading="lazy" alt={`Карта ${a.name}, колода Райдера—Уэйта`} />
+              <div>
+                <h3>{a.name}, {a.roman}</h3>
+                <p>{a.day}</p>
+                <p><strong>Совет:</strong> {a.advice.charAt(0).toLowerCase() + a.advice.slice(1)}</p>
+                {a.slug && <p><a href={`/blog/${a.slug}/`}>Подробный разбор: {a.name}</a></p>}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section class="calc__text">
+        <h2>Часто задаваемые вопросы</h2>
+        {faqItems.map((f) => <div class="calc__faq"><h3>{f.question}</h3><p>{f.answer}</p></div>)}
+        <p>Дальше по теме: <a href="/moon-calendar/">лунный календарь на сегодня</a>, <a href="/matrix/">матрица судьбы</a>, <a href="/personal-year/">личный год</a>.</p>
+      </section>
+    </div>
+  </main>
+  <Footer />
+</MainLayout>
+
+<style is:global>
+.deck { display: flex; justify-content: center; gap: clamp(12px, 3vw, 28px); perspective: 1200px; }
+.deck__card { width: min(28vw, 170px); aspect-ratio: 100 / 172; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 12px; transition: transform .3s, opacity .4s; }
+.deck__card:focus-visible { outline: 2px solid var(--orange); outline-offset: 4px; }
+.deck__inner { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .7s; }
+.deck__back, .deck__face { position: absolute; inset: 0; overflow: hidden; border-radius: 12px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.deck__back { background: var(--dark-blue); }
+.deck__back svg { width: 100%; height: 100%; }
+.deck__face { transform: rotateY(180deg); background: var(--white) center / cover; }
+.deck__card.is-open .deck__inner { transform: rotateY(180deg); }
+.deck.is-done .deck__card { pointer-events: none; }
+.deck.is-done .deck__card:not(.is-open) { opacity: .25; }
+@media (hover: hover) { .deck__card:hover { transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) { .deck__card, .deck__inner { transition: none; } }
+.day-card { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 36px; align-items: start; }
+.day-card > img { width: 100%; height: auto; border-radius: 10px; margin: 0; }
+.day-card h2, .day-card .calc-card__quote { text-align: left; }
+.day-card .calc-card__quote { margin: 8px 0 18px; }
+.day-card__rows { display: grid; gap: 14px; margin-bottom: 22px; }
+.day-card__next { margin-top: 14px; font-size: 0.875rem; }
+.day-card__next a { text-decoration: underline; text-underline-offset: 3px; }
+.arcana { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; }
+.arcana__item { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; padding: 16px; border-radius: 16px; background: var(--white); font-size: 0.9375rem; scroll-margin-top: 20px; }
+.arcana__item img { width: 96px; height: auto; border-radius: 6px; }
+html body .arcana__item h3 { font-variant-numeric: lining-nums; font-family: var(--font-family-serif); font-size: 1.3125rem; color: inherit; }
+.arcana__item p { line-height: 1.55; }
+.arcana__item p + p { margin-top: 6px; }
+@media (max-width: 760px) {
+  .day-card { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .day-card > img { max-width: 200px; margin: 0 auto; }
+  .day-card h2, .day-card .calc-card__quote, .day-card .pre-title, .day-card__next { text-align: center; }
+  .day-card .btn { display: flex; margin: 0 auto; }
+  .arcana { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+
+<script>
+import { ARCANA_DAY, cardImage } from '../data/arcana';
+import { cardButton } from '../scripts/storyCard';
+
+const KEY = 'celestea-card';
+const deck = document.getElementById('cd-deck')!;
+const out = document.getElementById('cd-result')!;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const now = new Date();
+const today = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+const dateText = now.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+const el = (tag: string, cls = '', text = '') => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text) n.textContent = text;
+  return n;
+};
+// В приватном режиме хранилище может быть закрыто: тогда карта просто не запомнится
+const saved = (): number | null => {
+  try {
+    const v = JSON.parse(localStorage.getItem(KEY) ?? 'null');
+    return v?.date === today && ARCANA_DAY[v.n] ? v.n : null;
+  } catch { return null; }
+};
+const save = (n: number) => { try { localStorage.setItem(KEY, JSON.stringify({ date: today, n })); } catch { /* не запомним */ } };
+
+function show(n: number, scroll: boolean) {
+  const a = ARCANA_DAY[n];
+  document.getElementById('cd-lead')!.textContent = `Ваша карта на ${dateText}. Новую можно вытянуть завтра.`;
+  const card = el('div', 'calc-card day-card');
+  const img = el('img') as HTMLImageElement;
+  img.src = cardImage(n); img.width = 260; img.height = 450; img.alt = `Карта ${a.name}`;
+  const body = el('div');
+  body.append(el('p', 'pre-title', `${a.roman} · ${a.key}`), el('h2', '', a.name), el('p', 'calc-card__quote', a.card));
+  const rows = el('div', 'day-card__rows');
+  for (const [h, t] of [['О чём этот день', a.day], ['Любовь', a.love], ['Дела и деньги', a.work], ['Совет', a.advice]]) {
+    const b = el('div'); b.append(el('h3', '', h), el('p', '', t)); rows.append(b);
+  }
+  body.append(rows, ...cardButton({
+    top: 'Моя карта дня', title: a.name, nick: dateText, text: a.card, image: cardImage(n), tall: true,
+    footer: 'Вытянуть свою: celestea.xyz/card-of-the-day', fileName: `card-of-the-day-${n}.png`,
+  }));
+  if (a.slug) {
+    const p = el('p', 'day-card__next');
+    const link = el('a', '', `Подробнее о карте ${a.name}`) as HTMLAnchorElement;
+    link.href = `/blog/${a.slug}/`; p.append(link); body.append(p);
+  }
+  card.append(img, body);
+  out.replaceChildren(card);
+  out.hidden = false;
+  if (scroll) {
+    out.focus({ preventScroll: true });
+    out.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+  }
+}
+
+const old = saved();
+if (old !== null) { deck.hidden = true; deck.style.display = 'none'; show(old, false); }
+
+deck.querySelectorAll<HTMLButtonElement>('.deck__card').forEach((btn) => btn.addEventListener('click', async () => {
+  if (deck.classList.contains('is-done')) return;
+  deck.classList.add('is-done');
+  deck.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+  const n = crypto.getRandomValues(new Uint32Array(1))[0] % ARCANA_DAY.length;
+  save(n);
+  const face = new Image(); face.src = cardImage(n);
+  // Не ждём картинку дольше полутора секунд
+  await Promise.race([face.decode().catch(() => {}), new Promise((r) => setTimeout(r, 1500))]);
+  btn.querySelector<HTMLElement>('.deck__face')!.style.backgroundImage = `url(${cardImage(n)})`;
+  btn.classList.add('is-open');
+  setTimeout(() => show(n, true), calm ? 0 : 1100);
+}));
+</script>

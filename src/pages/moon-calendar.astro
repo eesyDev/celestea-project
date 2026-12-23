@@ -1,0 +1,226 @@
+---
+import '../styles/calc.css';
+import MainLayout from '../layouts/MainLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SIGNS } from '../data/moonDays';
+import { NEW_MOONS_2027, FULL_MOONS_2027 } from '../data/moon2027';
+
+const months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+const ECLIPSES: Record<string, string> = { '2027-02-06': 'кольцеобразное солнечное затмение', '2027-08-02': 'полное солнечное затмение', '2027-02-21': 'полутеневое лунное затмение', '2027-07-18': 'полутеневое лунное затмение', '2027-08-17': 'полутеневое лунное затмение' };
+const row = ([iso, sign]: [string, number]) => ({ date: `${Number(iso.slice(8, 10))} ${months[Number(iso.slice(5, 7)) - 1]}`, time: iso.slice(11), sign: SIGNS[sign].loc, note: ECLIPSES[iso.slice(0, 10)] });
+const tables = [{ title: 'Новолуния 2027 года', rows: NEW_MOONS_2027.map(row) }, { title: 'Полнолуния 2027 года', rows: FULL_MOONS_2027.map(row) }];
+
+const faqItems = [
+  { question: 'По какому времени составлен лунный календарь?', answer: 'По московскому. Фаза Луны наступает во всём мире одновременно, но часы показывают разное время. Если вы живёте далеко от Москвы, событие может прийтись на соседний день.' },
+  { question: 'Когда лучше стричь волосы по лунному календарю?', answer: 'По традиции на растущей Луне, когда она стоит в Тельце, Раке, Льве, Весах или Скорпионе. Такие дни отмечены в календаре золотой точкой. Научных доказательств, что Луна влияет на рост волос, нет.' },
+  { question: 'Сколько новолуний и полнолуний в 2027 году?', answer: `В 2027 году ${NEW_MOONS_2027.length} новолуний и ${FULL_MOONS_2027.length} полнолуний по московскому времени.` },
+  { question: 'Как долго Луна находится в одном знаке?', answer: 'Около двух с половиной суток. Весь зодиак она проходит примерно за 27 дней.' },
+];
+---
+
+<MainLayout
+  title="Лунный календарь на сегодня и на 2027 год: фаза и знак Луны | Celestea"
+  description="Лунный календарь на каждый день: фаза и знак Луны сегодня, удачные дни для стрижки, любви и денег. Точные даты новолуний и полнолуний 2027 года."
+  breadcrumbs={[{ name: 'Главная', url: '/' }, { name: 'Лунный календарь', url: '/moon-calendar/' }]}
+  faqItems={faqItems}
+>
+  <Header />
+  <main class="calc">
+    <div class="container">
+      <header class="calc__head">
+        <p class="pre-title">Каждый день</p>
+        <h1 class="h1">Лунный календарь</h1>
+        <p class="calc__lead">Фаза и знак Луны на любой день: что ладится, с чем подождать и когда идти на стрижку.</p>
+      </header>
+
+      <div class="moon-cal">
+        <section id="mc-day" class="moon-cal__day" aria-live="polite"></section>
+        <section class="moon-cal__month" aria-label="Календарь на месяц">
+          <div class="moon-cal__bar">
+            <button type="button" id="mc-prev" aria-label="Предыдущий месяц">←</button>
+            <h2 id="mc-title"></h2>
+            <button type="button" id="mc-next" aria-label="Следующий месяц">→</button>
+          </div>
+          <div class="moon-cal__week" aria-hidden="true">{['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map((d) => <span>{d}</span>)}</div>
+          <div id="mc-grid" class="moon-cal__grid"></div>
+          <p class="moon-cal__legend"><i></i> удачный день для стрижки. Время московское.</p>
+        </section>
+      </div>
+      <noscript><p class="calc__text">Чтобы увидеть календарь по дням, включите JavaScript. Даты новолуний и полнолуний есть ниже.</p></noscript>
+
+      {tables.map((t) => (
+        <section class="calc__text">
+          <h2>{t.title}</h2>
+          <div class="calc__scroll">
+            <table>
+              <thead><tr><th>Дата</th><th>Время, Москва</th><th>Луна</th></tr></thead>
+              <tbody>{t.rows.map((r) => <tr><td>{r.date}</td><td>{r.time}</td><td>{r.sign}{r.note && `, ${r.note}`}</td></tr>)}</tbody>
+            </table>
+          </div>
+        </section>
+      ))}
+
+      <section class="calc__text">
+        <h2>Луна в знаках зодиака: настроение и любовь</h2>
+        <div class="calc__scroll">
+          <table>
+            <thead><tr><th>Луна</th><th>Настроение</th><th>Любовь</th></tr></thead>
+            <tbody>{SIGNS.map((s) => <tr><td>{s.loc}</td><td>{s.mood}</td><td>{s.love}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="calc__text">
+        <h2>Как пользоваться календарём</h2>
+        <p><strong>Смотрите сначала на фазу, потом на знак.</strong> На растущей Луне по традиции начинают и растят, на убывающей завершают и отпускают. Знак подсказывает настроение дня.</p>
+        <p>Фазы и знаки здесь астрономические, их можно проверить. А советы на день — астрологическая традиция, а не наука. Если важное дело выпало на «неудачный» день, делайте его спокойно.</p>
+        <p>Удачные дни для стрижки на весь год собраны в статье <a href="/blog/hair-growth-moon-calendar/">«Лунный календарь стрижек»</a>.</p>
+      </section>
+
+      <section class="calc__text">
+        <h2>Часто задаваемые вопросы</h2>
+        {faqItems.map((f) => <div class="calc__faq"><h3>{f.question}</h3><p>{f.answer}</p></div>)}
+        <p>Дальше по теме: <a href="/card-of-the-day/">карта дня</a>, <a href="/blog/full-moon-money-ritual/">денежный ритуал в полнолуние</a>, <a href="/venus/">Венера по дате рождения</a>.</p>
+      </section>
+
+      <section class="calc__text">
+        <h2>Источники</h2>
+        <p>Положение Луны и Солнца считается по формулам Жана Меёса (Astronomical Algorithms) и сверено с библиотекой <a href="https://github.com/cosinekitty/astronomy" rel="noopener">Astronomy Engine</a>. По ней же рассчитаны даты новолуний, полнолуний и затмений 2027 года.</p>
+      </section>
+    </div>
+  </main>
+  <Footer />
+</MainLayout>
+
+<style is:global>
+.moon-cal { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 20px; max-width: 1040px; margin: 0 auto; align-items: start; }
+.moon-cal__day, .moon-cal__month { padding: 26px; border-radius: 16px; }
+.moon-cal__day { background: var(--dark-blue); color: var(--white); scroll-margin-top: 16px; }
+.moon-cal__month { background: var(--white); }
+.moon-cal__top { display: flex; align-items: center; gap: 20px; margin-bottom: 18px; }
+.moon-cal__top svg { flex: none; width: 92px; height: 92px; }
+html body .moon-cal__day h2 { font-size: 1.625rem; margin: 2px 0 4px; }
+html body .moon-cal__day h3 { color: #d6b978; font-size: 0.875rem; margin-bottom: 2px; }
+.moon-cal__date { font-size: 0.875rem; color: #d6b978; }
+.moon-cal__rows { display: grid; gap: 12px; font-size: 0.9375rem; }
+.moon-cal__rows p { line-height: 1.5; }
+.moon-cal__bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+html body .moon-cal__bar h2 { font-size: 1.375rem; }
+.moon-cal__bar button { width: 40px; height: 40px; border: 1px solid var(--gold); border-radius: 50%; background: none; font-size: 1.0625rem; cursor: pointer; color: inherit; }
+.moon-cal__bar button:disabled { opacity: .3; cursor: default; }
+.moon-cal__week, .moon-cal__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.moon-cal__week { margin-bottom: 6px; text-align: center; font-size: 0.75rem; color: #7d6633; }
+.moon-cal__grid button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 7px 0 6px; border: 1px solid transparent; border-radius: 10px; background: none; font: inherit; font-size: 0.875rem; line-height: 1.2; color: inherit; cursor: pointer; }
+.moon-cal__grid button:hover { background: var(--beige); }
+.moon-cal__grid button.is-today { border-color: var(--gold); }
+.moon-cal__grid button[aria-pressed="true"] { background: var(--dark-blue); color: var(--white); }
+.moon-cal :focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+.moon-cal__grid svg { width: 20px; height: 20px; }
+.moon-cal__grid small { font-size: 0.8125rem; }
+.moon-cal__grid .is-hair::after, .moon-cal__legend i { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+.moon-cal__grid .is-hair::after { position: absolute; top: 6px; right: 6px; }
+.moon-cal__legend { margin-top: 14px; font-size: 0.8125rem; }
+.moon-cal__legend i { display: inline-block; margin-right: 4px; vertical-align: middle; }
+@media (max-width: 860px) {
+  .moon-cal { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .moon-cal__day, .moon-cal__month { padding: 18px 14px; }
+}
+</style>
+
+<script>
+import { SIGNS, PHASES, moonDay, litPath, mskToday } from '../data/moonDays';
+
+const MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+const $ = (id: string) => document.getElementById(id)!;
+const el = (tag: string, cls = '', text = '') => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text) n.textContent = text;
+  return n;
+};
+const NS = 'http://www.w3.org/2000/svg';
+function moonSvg(e: number, dark: string, light: string) {
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '-11 -11 22 22'); svg.setAttribute('aria-hidden', 'true');
+  const c = document.createElementNS(NS, 'circle');
+  c.setAttribute('r', '10'); c.setAttribute('fill', dark); c.setAttribute('stroke', '#B4975D'); c.setAttribute('stroke-width', '.7');
+  const p = document.createElementNS(NS, 'path');
+  p.setAttribute('d', litPath(e)); p.setAttribute('fill', light);
+  svg.append(c, p);
+  return svg;
+}
+const HAIR = {
+  good: 'Удачный день: Луна растёт и стоит в благоприятном знаке.',
+  bad: 'Лучше перенести на другой день.',
+  ok: 'Нейтральный день. Подровнять кончики можно.',
+};
+
+const [ty, tm, td] = mskToday();
+let view = [ty, tm];
+let picked = [ty, tm, td];
+// Листаем на месяц назад и до конца следующего года
+const index = (y: number, m: number) => y * 12 + m;
+const [min, max] = [index(ty, tm) - 1, index(ty + 1, 11)];
+
+function drawDay() {
+  const [y, m, d] = picked;
+  const r = moonDay(y, m, d);
+  const phase = PHASES[r.phase];
+  const s = SIGNS[r.sign];
+  const isToday = y === ty && m === tm && d === td;
+  const date = new Date(Date.UTC(y, m, d)).toLocaleDateString('ru-RU', { timeZone: 'UTC', day: 'numeric', month: 'long', weekday: 'long' });
+  const top = el('div', 'moon-cal__top');
+  const info = el('div');
+  let where = `Луна ${s.loc}`;
+  if (r.change !== undefined) {
+    // Округляем до 10 минут: точнее календарю не нужно
+    const min10 = Math.round(r.change * 6) * 10;
+    const time = `${String(Math.floor(min10 / 60)).padStart(2, '0')}:${String(min10 % 60).padStart(2, '0')}`;
+    if (min10 > 0 && min10 < 1440) where = `Луна ${SIGNS[r.from].loc}, примерно с ${time} ${SIGNS[r.to].loc}`;
+  }
+  info.append(el('p', 'moon-cal__date', (isToday ? 'Сегодня, ' : '') + date), el('h2', '', phase.name), el('p', '', `${where}. Освещена на ${Math.round(r.lit * 100)}%.`));
+  top.append(moonSvg(r.elongation, '#33333f', '#F3E7CC'), info);
+  const rows = el('div', 'moon-cal__rows');
+  for (const [h, t] of [['Настроение', s.mood], ['Хорошо', `${phase.good[0].toUpperCase()}${phase.good.slice(1)}.`], ['Лучше отложить', `${phase.skip[0].toUpperCase()}${phase.skip.slice(1)}.`],
+    ['Любовь', s.love], ['Деньги', s.money], ['Стрижка', HAIR[r.hair]], ['Забота о себе', s.care]]) {
+    const b = el('div'); b.append(el('h3', '', h), el('p', '', t)); rows.append(b);
+  }
+  $('mc-day').replaceChildren(top, rows);
+}
+
+function drawMonth() {
+  const [y, m] = view;
+  $('mc-title').textContent = `${MONTHS[m]} ${y}`;
+  ($('mc-prev') as HTMLButtonElement).disabled = index(y, m) <= min;
+  ($('mc-next') as HTMLButtonElement).disabled = index(y, m) >= max;
+  const days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  const first = (new Date(Date.UTC(y, m, 1)).getUTCDay() + 6) % 7;
+  $('mc-grid').replaceChildren(...Array.from({ length: days }, (_, i) => {
+    const d = i + 1;
+    const r = moonDay(y, m, d);
+    const b = el('button') as HTMLButtonElement;
+    b.type = 'button';
+    if (d === 1) b.style.gridColumnStart = String(first + 1);
+    if (y === ty && m === tm && d === td) b.classList.add('is-today');
+    if (r.hair === 'good') b.classList.add('is-hair');
+    const on = picked[0] === y && picked[1] === m && picked[2] === d;
+    b.setAttribute('aria-pressed', String(on));
+    b.setAttribute('aria-label', `${d}, ${PHASES[r.phase].name}, Луна ${SIGNS[r.sign].loc}${r.hair === 'good' ? ', удачно для стрижки' : ''}`);
+    // U+FE0E просит рисовать знак текстом, а не эмодзи
+    b.append(el('span', '', String(d)), moonSvg(r.elongation, '#4a4a58', '#F3E7CC'), el('small', '', SIGNS[r.sign].glyph + '\uFE0E'));
+    b.addEventListener('click', () => {
+      picked = [y, m, d];
+      $('mc-grid').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      drawDay();
+      const top = $('mc-day').getBoundingClientRect().top;
+      if (top < 0) $('mc-day').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    });
+    return b;
+  }));
+}
+const go = (step: number) => { const k = index(view[0], view[1]) + step; view = [Math.floor(k / 12), k % 12]; drawMonth(); };
+$('mc-prev').addEventListener('click', () => go(-1));
+$('mc-next').addEventListener('click', () => go(1));
+drawDay(); drawMonth();
+</script>

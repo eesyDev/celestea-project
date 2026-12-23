@@ -2,6 +2,8 @@
 export interface StoryCard {
   top: string; title: string; nick: string; text: string; footer: string; fileName: string;
   image?: string; symbol?: string;
+  /** Высокая картинка (карта Таро) вместо круга */
+  tall?: boolean;
 }
 
 const SERIF = '"Cormorant Garamond", Georgia, serif';
@@ -27,10 +29,12 @@ async function draw(card: StoryCard): Promise<Blob> {
   const x = c.getContext('2d')!;
   x.fillStyle = '#EEEBE6'; x.fillRect(0, 0, 1080, 1920);
   x.strokeStyle = '#B4975D'; x.lineWidth = 3; x.strokeRect(60, 60, 960, 1800);
-  x.beginPath(); x.arc(540, 600, 300, 0, Math.PI * 2); x.stroke();
-  for (let k = 0; k < 12; k++) {
-    const a = (k * Math.PI) / 6;
-    x.beginPath(); x.moveTo(540 + 300 * Math.cos(a), 600 + 300 * Math.sin(a)); x.lineTo(540 + 330 * Math.cos(a), 600 + 330 * Math.sin(a)); x.stroke();
+  if (!card.tall) {
+    x.beginPath(); x.arc(540, 600, 300, 0, Math.PI * 2); x.stroke();
+    for (let k = 0; k < 12; k++) {
+      const a = (k * Math.PI) / 6;
+      x.beginPath(); x.moveTo(540 + 300 * Math.cos(a), 600 + 300 * Math.sin(a)); x.lineTo(540 + 330 * Math.cos(a), 600 + 330 * Math.sin(a)); x.stroke();
+    }
   }
   x.textAlign = 'center';
   x.fillStyle = '#21212C';
@@ -38,7 +42,8 @@ async function draw(card: StoryCard): Promise<Blob> {
     const img = new Image();
     img.src = card.image;
     await img.decode();
-    const k = Math.min(380 / img.naturalWidth, 380 / img.naturalHeight);
+    const size = card.tall ? 720 : 380;
+    const k = Math.min(size / img.naturalWidth, size / img.naturalHeight);
     x.drawImage(img, 540 - (img.naturalWidth * k) / 2, 600 - (img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k);
   } else if (card.symbol) {
     // у Cormorant старостильные цифры: 11 читается как II
