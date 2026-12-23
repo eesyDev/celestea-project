@@ -6,7 +6,8 @@ import Footer from '../components/Footer.astro';
 
 <MainLayout
     title="Алина Островерхова — автор Celestea"
-    description="Алина Островерхова — астролог и исследователь эзотерики, автор проекта Celestea. Более 9 лет изучает астрологию, нумерологию и символику."
+    description="Алина Островерхова — автор Celestea. Больше 9 лет увлекается астрологией и мифами. О чём пишет, откуда берёт факты и как проверены калькуляторы."
+    pageType="ProfilePage"
     breadcrumbs={[{ name: 'Главная', url: '/' }, { name: 'Об авторе', url: '/author/' }]}
 >
     <Header />
@@ -19,27 +20,38 @@ import Footer from '../components/Footer.astro';
                     </div>
                     <div class="author-intro">
                         <h1 class="h2">Алина Островерхова</h1>
-                        <p class="author-subtitle">Астролог, исследователь эзотерики, автор проекта Celestea</p>
+                        <p class="author-subtitle">Автор Celestea, исследует астрологию и мифы</p>
                     </div>
                 </div>
 
-                <h3 class="h5 mt-20">Мой путь</h3>
-                <p class="mt-20">Меня зовут Алина. Астрологией я увлеклась больше девяти лет назад — сначала из любопытства, потом это превратилось в настоящую страсть и способ смотреть на мир иначе.</p>
-                <p class="mt-20">Всё началось с натальной карты: я была поражена, насколько точно она описывала то, о чём я никому не рассказывала. С тех пор я изучаю астрологию, нумерологию, символику и эзотерические традиции разных культур. Celestea — это место, где я делюсь тем, что узнала.</p>
+                <p class="mt-20"><strong>Меня зовут Алина, я пишу о том, что читаю и люблю: астрология, мифы, Таро и старые книги о демонах.</strong> Астрологией увлекаюсь больше девяти лет.</p>
 
-                <h3 class="h5 mt-20">О чём пишу</h3>
-                <ul class="mt-20">
-                    <li><strong>Астрология</strong> — натальная карта, транзиты, Лилит, Лунные узлы, ретроградные планеты и кармические уроки.</li>
-                    <li><strong>Нумерология</strong> — числа судьбы, личные годы, скрытые смыслы в датах.</li>
-                    <li><strong>Эзотерика и символика</strong> — архетипы, демонология, ритуалы, лунные практики.</li>
+                <h2>С чего всё началось</h2>
+                <p>С натальной карты. Она удивительно точно описала то, о чём я никому не рассказывала. С тех пор я читаю книги об астрологии и мифах.</p>
+                <p>Celestea — место, где я делюсь тем, что нашла.</p>
+
+                <h2>О чём пишу</h2>
+                <ul>
+                    <li><strong>Астрология:</strong> <a href="/category/horoscope/">знаки зодиака</a>, <a href="/category/planets/">планеты</a>, <a href="/venus/">Венера</a> и <a href="/lilith/">Лилит</a> по дате рождения.</li>
+                    <li><strong>Мифы и демонология:</strong> <a href="/demons-glossary/">словарь демонов</a>, <a href="/blog/lilith-dark-side/">Лилит</a>, <a href="/blog/goetia-72-spirits/">72 духа Гоэтии</a>.</li>
+                    <li><strong>Таро:</strong> <a href="/category/tarot/">все 22 старших аркана</a> и <a href="/card-of-the-day/">карта дня</a>.</li>
+                    <li><strong>Луна и ритуалы:</strong> <a href="/moon-calendar/">лунный календарь</a>, <a href="/category/rituals/">практики</a>.</li>
                 </ul>
 
-                <h3 class="h5 mt-20">Моя философия</h3>
-                <p class="mt-20">Я не верю в судьбу как в приговор. Карта, числа, символы — это инструменты самопознания, а не клетка. Моя задача — объяснять сложное простым языком, без мистического тумана и пустых обещаний.</p>
-                <p class="mt-20">На Celestea вы найдёте живые тексты, написанные с искренним интересом к теме — и, надеюсь, мурашки по коже в нужные моменты.</p>
+                <h2>Откуда берутся факты</h2>
+                <ul>
+                    <li><strong>Мифы и демоны.</strong> Статьи опираются на сами тексты: Библию, «Гоэтию», книгу Вейера 1577 года. Источники указаны в конце, их можно открыть и проверить.</li>
+                    <li><strong>Калькуляторы.</strong> Положения Венеры сверены с данными NASA JPL, Лилит — со Swiss Ephemeris, Луны — с астрономической библиотекой Astronomy Engine.</li>
+                    <li><strong>Традиция и наука.</strong> Положение планеты — астрономия. Её значение — традиция, и доказанным фактом я его не называю.</li>
+                </ul>
+                <p>Старые статьи постепенно перепроверяются, поэтому источники есть пока не везде.</p>
 
-                <h3 class="h5 mt-20">Связь</h3>
-                <p class="mt-20">Вопросы и обратная связь — в <a href="https://t.me/celestiaspace" class="hovered" target="_blank" rel="noopener">Telegram</a>.</p>
+                <h2>Во что я верю</h2>
+                <p>Я не верю в судьбу как в приговор. Карта, числа и символы помогают задать себе хороший вопрос, а ответ всегда за вами.</p>
+                <p>Поэтому здесь не продают снятие порчи и не обещают вернуть любимого за три дня. А со здоровьем, деньгами и бедой лучше идти к врачу, юристу или психологу, не к гороскопу.</p>
+
+                <h2>Нашли ошибку?</h2>
+                <p>Напишите в <a href="https://t.me/celestiaspace" target="_blank" rel="noopener">Telegram</a> или на <a href="mailto:info@astrologia-top.ru">info@astrologia-top.ru</a>. Я проверю и исправлю.</p>
             </article>
         </div>
     </main>
@@ -47,6 +59,10 @@ import Footer from '../components/Footer.astro';
 </MainLayout>
 
 <style>
+    .author-page h2 { margin: 36px 0 10px; font-size: 1.625rem; }
+    .author-page p + p { margin-top: 10px; }
+    .author-page ul { display: grid; gap: 10px; margin: 0 0 12px; padding-left: 20px; list-style: disc; }
+    .author-page a { text-decoration: underline; text-underline-offset: 3px; }
     .author-hero {
         display: flex;
         align-items: center;
@@ -59,7 +75,7 @@ import Footer from '../components/Footer.astro';
         border-radius: 50%;
         overflow: hidden;
         flex-shrink: 0;
-        border: 2px solid rgba(255, 255, 255, 0.15);
+        border: 2px solid var(--gold);
     }
     .author-avatar__img {
         width: 100%;
