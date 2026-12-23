@@ -74,13 +74,6 @@ const compatPairs = compatibilityData
   })
   .sort((a, b) => b.score - a.score);
 
-const scoreColor = (score: number) => {
-  if (score >= 5) return '#4caf50';
-  if (score >= 4) return '#8bc34a';
-  if (score === 3) return '#ffc107';
-  if (score === 2) return '#ff9800';
-  return '#f44336';
-};
 ---
 <MainLayout
     title={signData.seo_title}
@@ -127,22 +120,22 @@ const scoreColor = (score: number) => {
                     <p>{signData.love}</p>
                     <div class="spacer spacer--40"></div>
 
-                    <h4 class="h4">Карьера и деньги 💰</h4>
+                    <h4 class="h4">Карьера и деньги</h4>
                     <p>{signData.career}</p>
 
                     <div class="spacer spacer--40"></div>
 
-                    <h4 class="h4">Здоровье и тонус 🍏</h4>
+                    <h4 class="h4">Здоровье и тонус</h4>
                     <p>{signData.health}</p>
 
                     <div class="spacer spacer--40"></div>
 
-                    <h4 class="h4">Сексуальность 🔥</h4>
+                    <h4 class="h4">Сексуальность</h4>
                     <p>{signData.sex}</p>
                     
                     <div class="spacer spacer--40"></div>
 
-                    <h4 class="h4">Семья и дети 👨‍👩‍👧‍👦</h4>
+                    <h4 class="h4">Семья и дети</h4>
                     <p>{signData.family}</p>
                 </article>
 
@@ -164,7 +157,7 @@ const scoreColor = (score: number) => {
                             </li>
                             <li class="separator"></li>
                             <li class="good-match">
-                                <strong>❤️ Совместимость:</strong>
+                                <strong>Совместимость:</strong>
                                 <div class="links-wrapper">
                                     {bestMatches.map((link, index) => (
                                         <>
@@ -175,7 +168,7 @@ const scoreColor = (score: number) => {
                                 </div>
                             </li>
                             <li class="bad-match">
-                                <strong>⚠️ Сложно с:</strong>
+                                <strong>Сложно с:</strong>
                                 <div class="links-wrapper">
                                     {worstMatches.map((link, index) => (
                                         <>
@@ -200,7 +193,7 @@ const scoreColor = (score: number) => {
             {compatPairs.map(pair => (
               <a href={pair.href} class="compat-zodiac-item compat-card">
                 <span class="compat-zodiac-name">{pair.name}</span>
-                <span class="compat-zodiac-score" style={`color:${scoreColor(pair.score)}`}>
+                <span class="compat-zodiac-score">
                   {'★'.repeat(pair.score)}{'☆'.repeat(5 - pair.score)}
                 </span>
               </a>

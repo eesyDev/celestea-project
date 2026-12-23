@@ -151,3 +151,17 @@ html body .swiper-pagination { gap: 8px; }
   html body .horoscope__illustration { max-width: 220px; }
   html body .calc__form, html body .calc-card { padding: 18px; }
 }
+
+/* Совместимость: золотистая шкала вместо светофора */
+html body .compat-legend { margin-top: 14px; font-size: 0.9375rem; }
+html body .compat-table { border-collapse: separate; border-spacing: 3px; }
+html body .compat-table :is(th, td) { border: 0; }
+html body .compat-table .compat-cell { padding: 0; }
+html body .compat-table .compat-cell a { display: grid; place-items: center; width: 100%; min-width: 40px; height: 36px; font-weight: 600; color: var(--dark-blue); }
+html body .compat-table .s5 { background: #806530; color: #fff; }
+html body .compat-table .s4 { background: #c9ae78; }
+html body .compat-table .s3 { background: #e2d3b3; }
+html body .compat-table .s2 { background: #f8f4ea; }
+html body .compat-table .s1 { background: #fff; }
+html body :is(.compat-card-score, .compat-zodiac-score) { color: var(--gold); }
+html body :is(.compat-grid, .compat-zodiac-grid) { border-color: rgba(180, 151, 93, 0.45); }

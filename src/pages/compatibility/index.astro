@@ -22,14 +22,6 @@ const getScore = (s1: string, s2: string) => {
   return getByPair(s1, s2)?.score_overall ?? 0;
 };
 
-const scoreColor = (score: number) => {
-  if (score >= 5) return '#4caf50';
-  if (score >= 4) return '#8bc34a';
-  if (score === 3) return '#ffc107';
-  if (score === 2) return '#ff9800';
-  return '#f44336';
-};
-
 const nameBySlug = Object.fromEntries(zodiacs.map(z => [z.slug, z.name]));
 ---
 
@@ -43,6 +35,8 @@ const nameBySlug = Object.fromEntries(zodiacs.map(z => [z.slug, z.name]));
     <div class="container">
       <h1>Совместимость знаков зодиака</h1>
       <p class="compat-index-lead">Выберите два знака, чтобы узнать подробный разбор совместимости в любви, дружбе и работе.</p>
+
+      <p class="compat-legend">Чем темнее клетка, тем легче паре: 5 — почти без усилий, 2 — придётся постараться.</p>
 
       <!-- Таблица совместимости -->
       <div class="compat-table-wrap">
@@ -65,7 +59,7 @@ const nameBySlug = Object.fromEntries(zodiacs.map(z => [z.slug, z.name]));
                   const href = getHref(s1, s2);
                   return (
                     <td class="compat-cell">
-                      <a href={href} style={`background:${scoreColor(score)}`} title={`${nameBySlug[s1]} + ${nameBySlug[s2]}: ${score}/5`}>
+                      <a href={href} class={`s${score}`} title={`${nameBySlug[s1]} + ${nameBySlug[s2]}: ${score}/5`}>
                         {score}
                       </a>
                     </td>
@@ -83,7 +77,7 @@ const nameBySlug = Object.fromEntries(zodiacs.map(z => [z.slug, z.name]));
         {compatibilityData.map(item => (
           <a href={`/compatibility/${item.pair}/`} class="compat-card">
             <span class="compat-card-names">{item.sign1_name} + {item.sign2_name}</span>
-            <span class="compat-card-score" style={`color:${scoreColor(item.score_overall)}`}>
+            <span class="compat-card-score">
               {'★'.repeat(item.score_overall)}{'☆'.repeat(5 - item.score_overall)}
             </span>
           </a>
