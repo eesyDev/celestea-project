@@ -1,6 +1,6 @@
 /* Аккуратнее: меньше отступы и шрифты, закруглённые кнопки и карточки.
    Цвета и гарнитуры прежние. Подключается последней; html body поднимает специфичность над стилями компонентов. */
-html body { --r: 16px; font-size: 0.9688rem; line-height: 1.6; }
+html body { --r: 16px; font-size: 0.9688rem; line-height: 1.5; }
 html body .container { max-width: 1240px; padding-inline: clamp(16px, 4vw, 48px); }
 html body .container.container-sm { max-width: 860px; }
 
@@ -11,7 +11,7 @@ html body h2.h1 { font-size: clamp(1.625rem, 2.8vw, 2.25rem); }
 html body :is(h3, .h3) { font-size: clamp(1.25rem, 2vw, 1.5rem); }
 html body :is(h4, .h4) { font-size: clamp(1.1875rem, 1.6vw, 1.375rem); }
 html body .pre-title { font-size: 0.75rem; letter-spacing: 0.12em; }
-html body .paragraph { font-size: 1rem; line-height: 1.65; }
+html body .paragraph { font-size: 1rem; line-height: 1.5; }
 html body .heading { gap: 6px; }
 
 /* Отступы между блоками */
@@ -40,7 +40,7 @@ html body .notice__wrapper { display: grid; grid-template-columns: repeat(3, min
 html body .notice__item { width: auto; padding: 22px; gap: 12px; border-radius: var(--r); }
 html body .notice__item img { width: 48px; height: 48px; }
 html body .notice__title { font-size: 1.375rem; }
-html body .notice__item p { font-size: 0.9375rem; line-height: 1.55; }
+html body .notice__item p { font-size: 0.9375rem; line-height: 1.5; }
 html body .notice__more { font-size: 0.9375rem; padding-top: 4px; }
 
 /* Знаки, матрица, блог, Луна */
@@ -85,7 +85,7 @@ html body .related-posts { padding: 44px 0 52px; }
 html body .article-content { padding: 24px 0 52px; }
 html body .article-content h2 { font-size: clamp(1.4rem, 2.2vw, 1.6875rem); margin: 34px 0 10px; }
 html body .article-content h3 { font-size: 1.25rem; margin: 24px 0 8px; }
-html body .article-content :is(p, li) { font-size: 1rem; line-height: 1.7; }
+html body .article-content :is(p, li) { font-size: 1rem; line-height: 1.5; }
 html body .article-content p { margin-bottom: 12px; }
 html body .article-hero-img { max-height: 380px; border-radius: var(--r); margin-bottom: 24px; }
 html body .tarot-card-img { border-radius: 10px; max-width: 220px; margin-bottom: 20px; }
@@ -114,7 +114,7 @@ html body .zodiac-single { margin-top: 24px; }
 html body .zodiac-hero { margin-bottom: 28px !important; }
 html body .zodiac-hero img { margin-inline: auto; }
 html body .zodiac-sidebar { align-self: start; border-radius: var(--r); }
-html body .zodiac-content p, html body .main-content p { line-height: 1.65; }
+html body .zodiac-content p, html body .main-content p { line-height: 1.5; }
 html body .compat-index h1 { margin-top: 20px; }
 html body .compat-table-wrap { overflow-x: auto; }
 html body .compat-table .compat-cell a { border-radius: 8px; }
@@ -183,3 +183,8 @@ html body .compat-date-link { text-decoration: underline; text-underline-offset:
 
 /* Ссылки в таблицах статей */
 html body article table td a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #b8955a; }
+
+/* Цитаты и таблицы статей: меньше воздуха */
+html body .article-content blockquote { margin: 16px 0; padding: 4px 0 4px 20px; }
+html body .article-content blockquote p:last-child { margin-bottom: 0; }
+html body .article-content table :is(th, td) { padding-top: 8px; padding-bottom: 8px; line-height: 1.45; }

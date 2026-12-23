@@ -2,7 +2,7 @@
 .calc { padding: 48px 0 90px; }
 .calc h2 { font-size: 2rem; line-height: 1.25; }
 .calc h3 { font-family: var(--font-family); font-size: 0.875rem; font-weight: 600; color: var(--gold); margin-bottom: 4px; }
-.calc p { line-height: 1.7; }
+.calc p { line-height: 1.5; }
 .calc__head { max-width: 680px; margin: 0 auto 32px; text-align: center; }
 .calc__lead { margin-top: 16px; font-size: 1.125rem; }
 .calc__form { max-width: 520px; margin: 0 auto; padding: 32px; background: var(--white); }
