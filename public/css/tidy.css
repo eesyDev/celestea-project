@@ -171,6 +171,6 @@ html body :is(.compat-grid, .compat-zodiac-grid) { border-color: rgba(180, 151, 
   html body .header__nav li { white-space: nowrap; }
 }
 @media (min-width: 921px) and (max-width: 1100px) {
-  html body .header__nav ul { gap: 14px; font-size: 0.875rem; }
+  html body .header__nav ul { gap: 11px; font-size: 0.8125rem; }
   html body .header__search { display: none; }
 }
