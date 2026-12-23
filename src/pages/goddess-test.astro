@@ -1,0 +1,175 @@
+---
+import '../styles/calc.css';
+import MainLayout from '../layouts/MainLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { goddesses, questions } from '../data/goddesses';
+
+const list = Object.entries(goddesses).map(([id, g]) => ({ id, ...g }));
+const faqItems = [
+  { question: 'Какие богини есть в тесте?', answer: 'Восемь греческих богинь: Артемида, Афина, Гестия, Гера, Деметра, Персефона, Афродита и Геката.' },
+  { question: 'Как считается результат?', answer: 'Каждый ответ даёт два балла одной богине и один балл другой. Побеждает та, у кого больше баллов. У всех восьми богинь в тесте одинаковое число ответов.' },
+  { question: 'Может ли быть несколько богинь сразу?', answer: 'Да, и это обычное дело. Поэтому в результате мы показываем и вторую богиню. Со временем ведущий образ может меняться.' },
+  { question: 'Это научный психологический тест?', answer: 'Нет. Это игра по мотивам мифов и книги Джин Шиноды Болен «Богини в каждой женщине». Диагнозов она не ставит, зато даёт повод подумать о себе.' },
+];
+---
+
+<MainLayout
+  title="Тест «Какая ты богиня»: 10 вопросов онлайн | Celestea"
+  description="Какая греческая богиня живёт в вас? Бесплатный тест из 10 вопросов: Афродита, Артемида, Афина, Гера, Деметра, Персефона, Гестия или Геката."
+  breadcrumbs={[{ name: 'Главная', url: '/' }, { name: 'Тест «Какая ты богиня»', url: '/goddess-test/' }]}
+  faqItems={faqItems}
+>
+  <Header />
+  <main class="calc">
+    <div class="container">
+      <header class="calc__head">
+        <p class="pre-title">Тест</p>
+        <h1 class="h1">Какая ты богиня?</h1>
+        <p class="calc__lead">10 вопросов, пара минут. Отвечайте первое, что откликнулось: правильных ответов здесь нет.</p>
+      </header>
+
+      <section id="gt-quiz" class="calc__form gt ym-hide-content" aria-label="Тест">
+        <noscript><p>Для теста нужен JavaScript. Описания всех богинь есть ниже.</p></noscript>
+        <div id="gt-body" hidden>
+          <p id="gt-step" class="gt__step"></p>
+          <div class="gt__bar" aria-hidden="true"><span id="gt-bar"></span></div>
+          <h2 id="gt-q" class="gt__q" tabindex="-1"></h2>
+          <div id="gt-options" class="gt__options"></div>
+          <button id="gt-back" type="button" class="gt__back">← Назад</button>
+        </div>
+        <p class="calc__privacy">Ответы остаются в вашем браузере. Мы их не сохраняем и никуда не отправляем.</p>
+      </section>
+
+      <section id="gt-result" class="calc__result" tabindex="-1" hidden></section>
+
+      <section class="calc__text">
+        <h2>О чём этот тест</h2>
+        <p><strong>Тест показывает, какой из восьми образов греческих богинь вам сейчас ближе.</strong> Идею сравнивать женские характеры с богинями сделала популярной Джин Шинода Болен, психиатр и юнгианский аналитик. В 1984 году вышла её книга «Богини в каждой женщине» о семи богинях. Восьмую, Гекату, мы добавили сами: без неё эзотерическому сайту никак.</p>
+        <p>Вопросы и описания наши собственные. Это не диагноз и не приговор, а игра, после которой приятно поговорить с подругой.</p>
+      </section>
+
+      <section class="calc__text">
+        <h2>Восемь богинь: таблица</h2>
+        <div class="calc__scroll">
+          <table>
+            <thead><tr><th>Богиня</th><th>Образ</th><th>В чём сила</th></tr></thead>
+            <tbody>{list.map((g) => <tr><td><a href={`#${g.id}`}>{g.name}</a></td><td>{g.nick}</td><td>{g.power.replace(/\.$/, '')}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="calc__signs">
+        {list.map((g) => (
+          <article id={g.id} class="calc-item">
+            <img src={`/assets/img/goddess/${g.id}.svg`} alt="" width="72" height="72" loading="lazy" />
+            <h2>{g.name}: {g.nick.toLowerCase()}</h2>
+            <div class="calc-item__body">
+              <h3>Характер</h3><p>{g.about}</p>
+              <h3>Любовь</h3><p>{g.love}</p>
+              <h3>Сила</h3><p>{g.power}</p>
+              <h3>Тень</h3><p>{g.shadow}</p>
+              <h3>Миф</h3><p>{g.myth}</p>
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <section class="calc__text">
+        <h2>Часто задаваемые вопросы</h2>
+        {faqItems.map((f) => <div class="calc__faq"><h3>{f.question}</h3><p>{f.answer}</p></div>)}
+        <p>Дальше по теме: <a href="/venus/">Венера по дате рождения</a>, <a href="/lilith/">ваша Лилит</a>, <a href="/card-of-the-day/">карта дня</a>.</p>
+      </section>
+    </div>
+  </main>
+  <Footer />
+</MainLayout>
+
+<style is:global>
+.gt { max-width: 620px; }
+.gt__step { font-size: 0.875rem; color: #7d6633; }
+.gt__bar { height: 4px; margin: 8px 0 22px; background: var(--light-gold); border-radius: 4px; overflow: hidden; }
+.gt__bar span { display: block; width: 0; height: 100%; background: var(--gold); transition: width .25s; }
+.gt__q { margin-bottom: 18px; outline: none; }
+.gt__options { display: grid; gap: 10px; }
+.gt__option { padding: 14px 18px; font: inherit; line-height: 1.4; text-align: left; color: inherit; background: transparent; border: 1px solid var(--gold); border-radius: 12px; cursor: pointer; }
+@media (hover: hover) { .gt__option:hover { background: var(--light-gold); } }
+.gt__option[aria-pressed="true"] { background: var(--light-gold); box-shadow: inset 0 0 0 1px var(--gold); }
+.gt__option:focus-visible, .gt__back:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+.gt__back { margin-top: 16px; padding: 8px 0; font: inherit; color: #7d6633; background: none; border: 0; cursor: pointer; }
+.gt__links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; margin-top: 20px; }
+.gt__links a { text-decoration: underline; text-underline-offset: 3px; }
+.gt__links .gt__back { margin: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
+</style>
+
+<script>
+import { goddesses, questions, score } from '../data/goddesses';
+import { cardButton } from '../scripts/storyCard';
+
+const $ = (id: string) => document.getElementById(id)!;
+const quiz = $('gt-quiz');
+const out = $('gt-result');
+const back = $('gt-back');
+let answers: number[] = [];
+let step = 0;
+
+const el = (tag: string, cls = '', text = '') => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text) n.textContent = text;
+  return n;
+};
+
+function show(focus = true) {
+  $('gt-step').textContent = `Вопрос ${step + 1} из ${questions.length}`;
+  $('gt-bar').style.width = `${(step / questions.length) * 100}%`;
+  $('gt-q').textContent = questions[step].q;
+  $('gt-options').replaceChildren(...questions[step].a.map(([text], n) => {
+    const b = el('button', 'gt__option', text) as HTMLButtonElement;
+    b.type = 'button';
+    b.setAttribute('aria-pressed', String(answers[step] === n));
+    b.addEventListener('click', () => {
+      answers[step] = n;
+      if (step + 1 < questions.length) { step++; show(); } else result();
+    });
+    return b;
+  }));
+  back.hidden = step === 0;
+  if (focus) $('gt-q').focus({ preventScroll: true });
+}
+back.addEventListener('click', () => { step--; show(); });
+
+function result() {
+  const [id, second] = score(answers);
+  const g = goddesses[id];
+  const card = el('div', 'calc-card');
+  const img = el('img') as HTMLImageElement;
+  img.src = `/assets/img/goddess/${id}.svg`; img.alt = ''; img.width = 120; img.height = 120;
+  card.append(img, el('p', 'pre-title', g.nick), el('h2', '', `Вы — ${g.name}`), el('p', 'calc-card__quote', g.card));
+  const grid = el('div', 'calc-card__grid');
+  for (const [h, t] of [['Характер', g.about], ['Любовь', g.love], ['Сила', g.power], ['Тень', g.shadow], ['Совет', g.tip], [`Ещё в вас есть черты ${goddesses[second].gen}`, goddesses[second].power]]) {
+    const b = el('div'); b.append(el('h3', '', h), el('p', '', t)); grid.append(b);
+  }
+  const links = el('div', 'gt__links');
+  const more = el('a', '', g.link.text) as HTMLAnchorElement;
+  more.href = g.link.url;
+  const again = el('button', 'gt__back', 'Пройти ещё раз') as HTMLButtonElement;
+  again.type = 'button';
+  again.addEventListener('click', () => {
+    answers = []; step = 0; out.hidden = true; quiz.hidden = false; show();
+    quiz.scrollIntoView({ block: 'center' });
+  });
+  links.append(more, again);
+  card.append(grid, ...cardButton({
+    top: 'Какая ты богиня?', title: g.name, nick: g.nick, text: g.card,
+    image: `/assets/img/goddess/${id}.svg`, footer: 'Пройти тест: celestea.xyz/goddess-test', fileName: `goddess-${id}.png`,
+  }), links);
+  out.replaceChildren(card);
+  quiz.hidden = true;
+  out.hidden = false;
+  out.focus({ preventScroll: true });
+  out.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+}
+$('gt-body').hidden = false;
+show(false);
+</script>
