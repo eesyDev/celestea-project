@@ -1,0 +1,211 @@
+---
+import '../styles/calc.css';
+import MainLayout from '../layouts/MainLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import compatibilityData from '../data/compatibility.json';
+import zodiacs from '../data/zodiacs.json';
+import { SIGNS } from '../data/moonDays';
+import { VENUS_WAY, POINTS, ASPECTS } from '../data/loveMatch';
+
+const months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+// Для браузера нужны только адрес пары и оценка любви, без текстов
+const order = SIGNS.map((s) => zodiacs.find((z) => z.name === s.name)!.slug);
+const pairs = Object.fromEntries(compatibilityData.map((p) => {
+  const k = [order.indexOf(p.sign1), order.indexOf(p.sign2)].sort((a, b) => a - b).join('-');
+  return [k, [p.pair, p.score_love]];
+}));
+const people = [{ id: 'a', title: 'Вы', placeholder: 'Анна' }, { id: 'b', title: 'Партнёр', placeholder: 'Максим' }];
+
+const faqItems = [
+  { question: 'Как рассчитать совместимость по дате рождения?', answer: 'Нужны две даты. Калькулятор находит знаки Солнца, Луны и Венеры обоих людей и сравнивает их попарно: Солнце с Солнцем, Луну с Луной, Венеру с Венерой. Венера весит 40%, Луна 35%, Солнце 25%.' },
+  { question: 'Что важнее для любви: знак зодиака или Венера?', answer: 'Знак зодиака, то есть Солнце, описывает характер. Венера в астрологии отвечает за то, как человек любит и что его привлекает, поэтому в вопросах отношений на неё смотрят в первую очередь.' },
+  { question: 'Нужно ли знать время рождения?', answer: 'Нет. Но если в этот день планета переходила из знака в знак, калькулятор предупредит, что результат приблизительный. Чаще всего это касается Луны: она меняет знак каждые два с половиной дня.' },
+  { question: 'Что делать, если процент низкий?', answer: 'Ничего страшного. Процент показывает, насколько легко вам совпасть, а не насколько крепкими будут отношения. Многие счастливые пары очень разные. Решают уважение и умение разговаривать, а не числа.' },
+];
+---
+
+<MainLayout
+  title="Совместимость по дате рождения в любви: калькулятор | Celestea"
+  description="Совместимость по дате рождения онлайн и бесплатно: сравните Венеру, Луну и Солнце двух людей. Процент, разбор любви и быта, совет паре и карточка для сторис."
+  breadcrumbs={[{ name: 'Главная', url: '/' }, { name: 'Совместимость по дате рождения', url: '/love-match/' }]}
+  faqItems={faqItems}
+>
+  <Header />
+  <main class="calc">
+    <div class="container">
+      <header class="calc__head">
+        <p class="pre-title">Калькулятор</p>
+        <h1 class="h1">Совместимость по дате рождения</h1>
+        <p class="calc__lead">Сравните не только знаки зодиака, но и Венеру с Луной: как вы любите и как уживаетесь.</p>
+      </header>
+
+      <form id="lm-form" class="calc__form lm-form ym-hide-content" data-pairs={JSON.stringify(pairs)} novalidate>
+        <div class="lm-form__people">
+          {people.map((p) => (
+            <fieldset>
+              <legend>{p.title}</legend>
+              <label class="lm-form__name"><span>Имя, необязательно</span><input id={`${p.id}-name`} class="ym-disable-keys" type="text" maxlength="16" autocomplete="off" placeholder={p.placeholder} /></label>
+              <div class="calc__row">
+                <label><span>День</span><select id={`${p.id}-day`} class="ym-disable-keys"><option value="">—</option>{Array.from({ length: 31 }, (_, i) => <option value={i + 1}>{i + 1}</option>)}</select></label>
+                <label><span>Месяц</span><select id={`${p.id}-month`} class="ym-disable-keys"><option value="">—</option>{months.map((m, i) => <option value={i}>{m}</option>)}</select></label>
+                <label><span>Год</span><input id={`${p.id}-year`} class="ym-disable-keys" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1992" /></label>
+              </div>
+            </fieldset>
+          ))}
+        </div>
+        <button type="submit" class="btn btn--primary">Проверить совместимость</button>
+        <p id="lm-error" class="calc__error" role="alert" hidden></p>
+        <p class="calc__privacy">Расчёт идёт в вашем браузере. Имена и даты мы не сохраняем и никуда не отправляем.</p>
+      </form>
+
+      <section id="lm-result" class="calc__result ym-hide-content" tabindex="-1" aria-live="polite" hidden></section>
+
+      <section class="calc__text">
+        <h2>Как считается совместимость</h2>
+        <p><strong>Калькулятор сравнивает три пары планет: Венеру, Луну и Солнце.</strong> Венера показывает, как человек любит. Луна — как он чувствует и отдыхает. Солнце — характер и цели.</p>
+        <p>Для Венеры и Луны баллы зависят от расстояния между знаками, для Солнца берётся оценка из нашей <a href="/compatibility/">таблицы совместимости знаков</a>. В итоговом проценте Венера весит 40%, Луна 35%, Солнце 25%.</p>
+        <div class="calc__scroll">
+          <table>
+            <thead><tr><th>Расстояние между знаками</th><th>Как называется</th><th>Баллы из 10</th></tr></thead>
+            <tbody>{POINTS.map((p, i) => <tr><td>{i}</td><td>{ASPECTS[i]}</td><td>{p}</td></tr>)}</tbody>
+          </table>
+        </div>
+        <p>Положение планет настоящее, астрономическое. А баллы — наше правило по мотивам астрологической традиции, не наука. Не решайте по проценту, быть ли вам вместе.</p>
+      </section>
+
+      <section class="calc__text">
+        <h2>Как любит каждый знак Венеры</h2>
+        <div class="calc__scroll">
+          <table>
+            <thead><tr><th>Венера</th><th>Как любит и чего ждёт</th></tr></thead>
+            <tbody>{SIGNS.map((s, i) => <tr><td>{s.loc}</td><td>{VENUS_WAY[i]}</td></tr>)}</tbody>
+          </table>
+        </div>
+        <p>Подробный разбор своей Венеры, стиля и слабых мест смотрите в калькуляторе <a href="/venus/">«Венера по дате рождения»</a>.</p>
+      </section>
+
+      <section class="calc__text">
+        <h2>Чего калькулятор не учитывает</h2>
+        <p>Полное сравнение двух гороскопов называется синастрией. В нём смотрят ещё Марс, Асцендент, дома и точные углы между планетами, и для этого нужны время и место рождения. Здесь быстрый портрет пары, а не полный разбор.</p>
+      </section>
+
+      <section class="calc__text">
+        <h2>Часто задаваемые вопросы</h2>
+        {faqItems.map((f) => <div class="calc__faq"><h3>{f.question}</h3><p>{f.answer}</p></div>)}
+        <p>Дальше по теме: <a href="/compatibility/">все пары знаков зодиака</a>, <a href="/moon-calendar/">лунный календарь для свиданий</a>, <a href="/blog/tarot-lovers-card/">карта Влюблённые</a>.</p>
+      </section>
+    </div>
+  </main>
+  <Footer />
+</MainLayout>
+
+<style is:global>
+html body .lm-form { max-width: 820px; }
+.lm-form__people { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-bottom: 22px; }
+.lm-form__name { display: block; margin-bottom: 12px; }
+.lm-form__name span { display: block; font-size: 0.8125rem; margin-bottom: 4px; }
+.lm-form__name input { width: 100%; height: 44px; padding: 0 12px; font: inherit; color: inherit; background: var(--white); border: 1px solid var(--gold); border-radius: 10px; }
+.lm-form__name input:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+.lm-levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; width: 100%; margin-bottom: 24px; }
+.lm-level { padding: 18px; border-radius: 12px; background: var(--beige); font-size: 0.9375rem; }
+.lm-level__signs { font-weight: 600; margin-bottom: 8px; }
+.lm-level__bar { height: 6px; margin: 6px 0 12px; border-radius: 3px; background: rgba(180, 151, 93, .25); overflow: hidden; }
+.lm-level__bar i { display: block; height: 100%; border-radius: 3px; background: var(--gold); }
+.lm-level a { text-decoration: underline; text-underline-offset: 3px; }
+html body .calc .lm-level h3 { display: flex; justify-content: space-between; color: #7d6633; }
+.lm-level p + p { margin-top: 8px; }
+@media (max-width: 720px) {
+  .lm-form__people, .lm-levels { grid-template-columns: minmax(0, 1fr); }
+  .lm-form__people { gap: 20px; }
+}
+</style>
+
+<script>
+import { SIGNS } from '../data/moonDays';
+import { VENUS_PAIR, MOON_PAIR, SUN_PAIR, VENUS_WAY, TIPS, LEVELS } from '../data/loveMatch';
+import { chart, match } from '../scripts/match';
+import { cardButton } from '../scripts/storyCard';
+import { YEAR_FROM } from '../scripts/venus';
+
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const form = $<HTMLFormElement>('lm-form');
+const out = $('lm-result');
+const err = $('lm-error');
+const pairs: Record<string, [string, number]> = JSON.parse(form.dataset.pairs!);
+const NAMES = { sun: 'Солнце', moon: 'Луна', venus: 'Венера' };
+const el = (tag: string, cls = '', text = '') => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text) n.textContent = text;
+  return n;
+};
+
+function read(id: string, who: string) {
+  const [day, month] = [$<HTMLSelectElement>(`${id}-day`).value, $<HTMLSelectElement>(`${id}-month`).value];
+  const year = $<HTMLInputElement>(`${id}-year`).value.trim();
+  if (!day || !month || !/^\d{4}$/.test(year)) throw new Error(`${who}: укажите день, месяц и год рождения, год четырьмя цифрами.`);
+  const [y, m, d] = [Number(year), Number(month), Number(day)];
+  const t = Date.UTC(y, m, d);
+  if (new Date(t).getUTCDate() !== d) throw new Error(`${who}: такой даты нет в календаре. Проверьте день и месяц.`);
+  if (y < YEAR_FROM || t > Date.now()) throw new Error(`${who}: проверьте год, нужна дата с ${YEAR_FROM} года и не из будущего.`);
+  return chart(y, m, d);
+}
+
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  err.hidden = true;
+  let a, b;
+  try { a = read('a', 'Ваша дата'); b = read('b', 'Дата партнёра'); } catch (x) {
+    err.textContent = (x as Error).message; err.hidden = false; out.hidden = true;
+    return;
+  }
+  const n1 = $<HTMLInputElement>('a-name').value.trim() || 'Вы';
+  const n2 = $<HTMLInputElement>('b-name').value.trim() || 'Партнёр';
+  const named = n1 !== 'Вы' && n2 !== 'Партнёр';
+  const [slug, sunScore] = pairs[[a.sun, b.sun].sort((p, q) => p - q).join('-')];
+  const r = match(a, b, sunScore);
+  const level = LEVELS.find((l) => r.total >= l.min)!;
+
+  out.replaceChildren();
+  const card = el('div', 'calc-card');
+  card.append(el('p', 'calc-card__number', `${r.total}%`), el('p', 'pre-title', level.nick), el('h2', '', named ? `${n1} и ${n2}` : 'Ваша совместимость'), el('p', 'calc-card__quote', level.text));
+
+  const levels = el('div', 'lm-levels');
+  for (const [key, title, text] of [['venus', 'Любовь', VENUS_PAIR[r.venus]], ['moon', 'Чувства и быт', MOON_PAIR[r.moon]], ['sun', 'Характеры', SUN_PAIR[sunScore]]] as const) {
+    const box = el('div', 'lm-level');
+    const h = el('h3'); h.append(el('span', '', title), el('span', '', `${r.points[key]}%`));
+    const bar = el('div', 'lm-level__bar'); const fill = el('i'); fill.style.width = `${r.points[key]}%`; bar.append(fill);
+    box.append(h, bar, el('p', 'lm-level__signs', `${NAMES[key]}: ${SIGNS[a[key]].name} и ${SIGNS[b[key]].name}`), el('p', '', text));
+    if (key === 'sun') {
+      const p = el('p'); const link = el('a', '', 'Подробнее об этой паре знаков') as HTMLAnchorElement;
+      link.href = `/compatibility/${slug}/`; p.append(link); box.append(p);
+    }
+    levels.append(box);
+  }
+  card.append(levels);
+
+  const weakest = (['venus', 'moon', 'sun'] as const).reduce((w, k) => (r.points[k] < r.points[w] ? k : w), 'venus' as 'venus' | 'moon' | 'sun');
+  const grid = el('div', 'calc-card__grid');
+  for (const [h, t] of [[`${n1}: Венера ${SIGNS[a.venus].loc}`, VENUS_WAY[a.venus]], [`${n2}: Венера ${SIGNS[b.venus].loc}`, VENUS_WAY[b.venus]],
+    ['Что поможет', r.points[weakest] >= 80 ? 'У вас нет явно слабого места. Берегите то, что есть: раз в неделю устраивайте вечер вдвоём без телефонов.' : TIPS[weakest]],
+    ['Как понимать процент', 'Он показывает, насколько легко вам совпасть, а не сколько продлится любовь. Отношения делаете вы, а не планеты.']]) {
+    const box = el('div'); box.append(el('h3', '', h), el('p', '', t)); grid.append(box);
+  }
+  card.append(grid, ...cardButton({
+    top: 'Наша совместимость', title: named ? `${n1} и ${n2}` : level.nick, nick: named ? level.nick : 'Венера, Луна и Солнце', text: level.text, symbol: `${r.total}%`,
+    footer: 'Проверить свою: celestea.xyz/love-match', fileName: `love-match-${r.total}.png`,
+  }));
+
+  const notes = [[n1 === 'Вы' ? 'В вашу дату' : `${n1}: в эту дату`, a], [n2 === 'Партнёр' ? 'В дату партнёра' : `${n2}: в эту дату`, b]] as const;
+  for (const [who, c] of notes) {
+    if (!c.unsure.length) continue;
+    const list = c.unsure.map((k) => NAMES[k]).join(' и ');
+    out.append(el('p', 'calc__note', `${who} ${list} ${c.unsure.length > 1 ? 'меняли' : c.unsure[0] === 'sun' ? 'меняло' : 'меняла'} знак. Мы взяли положение на полдень по Москве, поэтому эта часть приблизительная.`));
+  }
+  out.prepend(card);
+  out.hidden = false;
+  out.focus({ preventScroll: true });
+  out.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+});
+</script>

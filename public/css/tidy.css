@@ -158,7 +158,8 @@ html body .compat-table { border-collapse: separate; border-spacing: 3px; }
 html body .compat-table :is(th, td) { border: 0; }
 html body .compat-table .compat-cell { padding: 0; }
 html body .compat-table .compat-cell a { display: grid; place-items: center; width: 100%; min-width: 40px; height: 36px; font-weight: 600; color: var(--dark-blue); }
-html body .compat-table .s5 { background: #806530; color: #fff; }
+html body .compat-table .s5 { background: #806530; }
+html body .compat-table .compat-cell a.s5 { color: #fff; }
 html body .compat-table .s4 { background: #c9ae78; }
 html body .compat-table .s3 { background: #e2d3b3; }
 html body .compat-table .s2 { background: #f8f4ea; }
@@ -178,3 +179,4 @@ html body :is(.compat-grid, .compat-zodiac-grid) { border-color: rgba(180, 151, 
 /* Статьи: ровные цифры в заголовках, видимые ссылки в списках */
 html body .article-content :is(h1, h2, h3) { font-variant-numeric: lining-nums; }
 html body .article-content li a { text-decoration: underline; text-underline-offset: 3px; }
+html body .compat-date-link { text-decoration: underline; text-underline-offset: 3px; }
