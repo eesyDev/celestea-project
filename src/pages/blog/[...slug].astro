@@ -16,13 +16,16 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content } = await entry.render();
 
+// В разметку идёт чистый текст: без markdown-ссылок и выделения
+const plain = (s: string) => s.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[*`]/g, '').trim();
+
 function extractFAQ(body: string): Array<{question: string; answer: string}> {
   const section = body.match(/##\s*Часто задаваемые вопросы([\s\S]*?)(?=\n##\s|$)/)?.[1] ?? '';
   const items: Array<{question: string; answer: string}> = [];
   const re = /\*\*([^*\n]+)\*\*\n([^\n*][^\n]*)/g;
   let m: RegExpExecArray | null;
   while ((m = re.exec(section)) !== null) {
-    items.push({ question: m[1].trim(), answer: m[2].trim() });
+    items.push({ question: plain(m[1]), answer: plain(m[2]) });
   }
   return items;
 }
