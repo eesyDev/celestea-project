@@ -6,6 +6,7 @@ const { slug, category } = Astro.props;
 const tools = {
   'card-of-the-day': { title: 'Вытяните карту дня', text: 'Одна карта Таро на сегодня: любовь, дела и маленький совет.', btn: 'Вытянуть карту' },
   'moon-calendar': { title: 'Какая сегодня Луна', text: 'Фаза и знак Луны на каждый день: для любви, денег, стрижки и отдыха.', btn: 'Открыть календарь' },
+  'life-line': { title: 'Ваша линия жизни', text: 'Важные точки вашей жизни по дате рождения: проверьте прошлое и посмотрите, что впереди.', btn: 'Показать мою линию' },
   venus: { title: 'В каком знаке ваша Венера', text: 'Как вы любите, что вас притягивает и какой стиль вам идёт. Нужна только дата рождения.', btn: 'Узнать свою Венеру' },
   lilith: { title: 'В каком знаке ваша Лилит', text: 'Что вы в себе прячете и какая сила за этим стоит. Нужна только дата рождения.', btn: 'Узнать свою Лилит' },
   'goddess-test': { title: 'Тест «Какая ты богиня»', text: 'Тест из 10 вопросов: Афродита, Артемида, Геката или кто-то ещё.', btn: 'Пройти тест' },
@@ -16,10 +17,10 @@ const tools = {
 type Tool = keyof typeof tools;
 
 const bySlug: [RegExp, Tool][] = [
-  [/lilith|chiron|12th-house/, 'lilith'],
+  [/chiron|karmic-nodes|nodes-leo|^saturn-(transformation|neptune)/, 'life-line'],
+  [/lilith|12th-house/, 'lilith'],
   [/privorot|descendant/, 'love-match'],
   [/personal-year|destiny-number|saturn-askiza|fire-goat|fire-horse/, 'personal-year'],
-  [/nodes/, 'matrix'],
   [/moon-cycle|moon-relaxation|hair-growth/, 'moon-calendar'],
 ];
 const byCategory: Record<string, Tool> = {

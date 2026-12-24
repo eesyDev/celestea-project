@@ -1,0 +1,295 @@
+---
+import '../styles/calc.css';
+import MainLayout from '../layouts/MainLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { lifePoints } from '../data/lifeLine';
+
+const months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+const faqItems = [
+  { question: 'Что такое линия жизни по дате рождения?', answer: 'Это возрастные точки, когда медленные планеты возвращаются на место, где были при вашем рождении, или встают напротив него. Астрологи читают их как этапы взросления. С линией жизни на ладони это не связано.' },
+  { question: 'Почему у подруги того же возраста другие даты?', answer: 'Планеты движутся неравномерно и иногда отступают назад. Даже у ровесниц одно и то же событие может отличаться на месяцы. Например, возвращение Сатурна у одних наступает в 28 лет, у других ближе к 30.' },
+  { question: 'Нужно ли время рождения?', answer: 'Нет. Планеты в этом расчёте медленные, за сутки они почти не сдвигаются, поэтому хватает даты.' },
+  { question: 'Почему столько совпадений?', answer: 'Возраст около 18, 30, 40 и 60 лет у многих полон перемен и без планет: учёба, работа, дети, пенсия. К тому же мы легко находим подтверждения. Научных доказательств, что планеты управляют жизнью, нет.' },
+  { question: 'Что делать, если ничего не совпало?', answer: 'Ничего. У каждой свой ритм. Возьмите вопросы на будущее, а остальное оставьте.' },
+];
+---
+
+<MainLayout
+  title="Линия жизни по дате рождения: важные возрасты онлайн | Celestea"
+  description="Введите дату рождения и увидите важные точки своей жизни: что было, что идёт сейчас и что впереди. Возвращение Сатурна, лунные узлы, Уран. Бесплатно, без регистрации."
+  breadcrumbs={[{ name: 'Главная', url: '/' }, { name: 'Линия жизни', url: '/life-line/' }]}
+  faqItems={faqItems}
+>
+  <Header />
+  <main class="calc">
+    <div class="container">
+      <header class="calc__head">
+        <p class="pre-title">Калькулятор</p>
+        <h1 class="h1">Линия жизни</h1>
+        <p class="calc__lead">Сначала прошлое: проверьте, совпало ли. Потом то, что впереди. Нужна только дата рождения.</p>
+      </header>
+
+      <form id="ll-form" class="calc__form ym-hide-content" novalidate>
+        <fieldset>
+          <legend>Дата рождения</legend>
+          <div class="calc__row">
+            <label><span>День</span><select id="l-day" class="ym-disable-keys"><option value="">—</option>{Array.from({ length: 31 }, (_, i) => <option value={i + 1}>{i + 1}</option>)}</select></label>
+            <label><span>Месяц</span><select id="l-month" class="ym-disable-keys"><option value="">—</option>{months.map((m, i) => <option value={i + 1}>{m}</option>)}</select></label>
+            <label><span>Год</span><input id="l-year" class="ym-disable-keys" type="text" inputmode="numeric" maxlength="4" placeholder="1992" autocomplete="off" /></label>
+          </div>
+        </fieldset>
+        <button type="submit" class="btn btn--primary" style="margin-top:20px">Показать мою линию</button>
+        <p id="l-error" class="calc__error" role="alert" hidden></p>
+        <p class="calc__privacy">Расчёт идёт в вашем браузере. Дату и ответы мы не сохраняем и никуда не отправляем.</p>
+      </form>
+
+      <section id="ll-result" class="calc__result ll ym-hide-content" tabindex="-1" hidden></section>
+
+      <section class="calc__text">
+        <h2>Как это считается</h2>
+        <p><strong>Линия жизни показывает, когда Юпитер, Сатурн, Уран, Хирон и лунные узлы возвращаются на место, где были в день вашего рождения, или встают напротив него.</strong> У каждой планеты свой круг: у Юпитера почти 12 лет, у Сатурна около 29, у Хирона 50, у Урана 84.</p>
+        <p>Даты настоящие, их даёт астрономия. А смысл этих возрастов — астрологическая традиция: повод вспомнить и подумать, а не предсказание.</p>
+      </section>
+
+      <section class="calc__text">
+        <h2>Важные возрасты: таблица</h2>
+        <div class="calc__scroll">
+          <table class="calc__stack">
+            <thead><tr><th>Возраст</th><th>Точка</th><th>Что в небе</th></tr></thead>
+            <tbody>{lifePoints.map((p) => <tr><td>{p.ages}</td><td><a href={`#${p.id}`}>{p.title}</a></td><td>{p.sky}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="calc__signs">
+        {lifePoints.map((p) => (
+          <article id={p.id} class="calc-item">
+            <h2>{p.title}: {p.ages}</h2>
+            <div class="calc-item__body">
+              <h3>Что в небе</h3><p>{p.sky}</p>
+              <h3>О чём</h3><p>{p.about}</p>
+              <h3>Вопрос себе</h3><p>{p.ask}</p>
+              <h3>Совет</h3><p>{p.tip}</p>
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <section class="calc__text">
+        <h2>Часто задаваемые вопросы</h2>
+        {faqItems.map((f) => <div class="calc__faq"><h3>{f.question}</h3><p>{f.answer}</p></div>)}
+        <p>Дальше по теме: <a href="/personal-year/">личный год 2027</a>, <a href="/blog/karmic-nodes-destiny/">лунные узлы: Раху и Кету</a>, <a href="/blog/chiron-natal-chart/">Хирон в натальной карте</a>, <a href="/blog/saturn-transformation/">Сатурн в Овне</a>.</p>
+        <p>Положения планет: швейцарские эфемериды (Swiss Ephemeris), годы рождения с 1930 по 2012.</p>
+      </section>
+    </div>
+  </main>
+  <Footer />
+</MainLayout>
+
+<style is:global>
+  .ll__bar { display: block; width: 100%; height: auto; margin-bottom: 28px; overflow: visible; }
+  .ll__bar text { font-size: 18px; }
+  .ll__list { list-style: none; margin: 0; padding: 0; }
+  .ll__item { position: relative; padding: 0 0 22px 40px; }
+  .ll__item::before { content: ''; position: absolute; left: 10px; top: 14px; bottom: -14px; width: 2px; background: var(--gold); opacity: 0.55; }
+  .ll__item:last-child::before { display: none; }
+  .ll__item::after { content: ''; position: absolute; left: 3px; top: 8px; width: 12px; height: 12px; border: 2px solid var(--gold); border-radius: 50%; background: var(--beige); }
+  .ll__item.is-yes::after { background: var(--gold); }
+  .ll__item.is-now::after { background: var(--orange); border-color: var(--orange); }
+  .ll__box { background: var(--white); border-radius: 16px; padding: 20px 22px; }
+  .ll__date { font-size: 0.875rem; font-weight: 600; color: #7d6633; }
+  .calc .ll__box h3 { font-family: var(--font-family-serif); font-size: 1.625rem; line-height: 1.2; color: inherit; margin: 2px 0 8px; font-variant-numeric: lining-nums; }
+  .ll__box p + p { margin-top: 8px; }
+  .ll__sky { font-size: 0.875rem; opacity: 0.75; }
+  .is-now .ll__box { background: var(--dark-blue); color: var(--beige); }
+  .is-now .ll__date { color: #D9BF8B; }
+  .is-now .ll__box a { color: #D9BF8B; text-decoration: underline; text-underline-offset: 3px; }
+  .ll__ask { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .ll__ask button { min-height: 44px; padding: 0 20px; font: inherit; font-weight: 600; color: inherit; background: transparent; border: 1px solid var(--gold); border-radius: 99px; cursor: pointer; }
+  .ll__ask button[aria-pressed='true'] { background: var(--gold); color: var(--dark-blue); }
+  .ll__ask button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+  .ll__part { margin: 8px 0 18px; }
+  .ll__later summary { padding: 12px 0; margin-left: 40px; font-weight: 600; }
+  .ll__later[open] summary { margin-bottom: 8px; }
+  .ll__end { text-align: center; margin-top: 12px; border-radius: 16px; }
+  @media (max-width: 640px) {
+    .ll__bar text { font-size: 30px; }
+    .ll__item { padding-left: 30px; }
+    .ll__item::before { left: 7px; }
+    .ll__item::after { left: 0; }
+    .ll__box { padding: 18px; }
+    .ll__later summary { margin-left: 30px; }
+  }
+</style>
+
+<script>
+import { lifeLine, type LifeEvent } from '../data/lifeLine';
+import { personalYears, personalYear } from '../data/personalYears';
+import { cardButton } from '../scripts/storyCard';
+
+const month = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
+const $ = (id: string) => document.getElementById(id)!;
+const val = (id: string) => ($(id) as HTMLInputElement).value;
+const out = $('ll-result');
+const err = $('l-error');
+const el = (tag: string, cls = '', text = '') => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text) n.textContent = text;
+  return n;
+};
+const YEAR = 365.25 * 864e5;
+const plural = (n: number, f: [string, string, string]) => f[n % 10 === 1 && n % 100 !== 11 ? 0 : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 1 : 2];
+const my = (d: Date) => `${month[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+
+function period(e: LifeEvent) {
+  const a = my(e.start), b = my(e.end);
+  if (a === b) return a;
+  return e.start.getUTCFullYear() === e.end.getUTCFullYear() ? `${month[e.start.getUTCMonth()]} — ${b}` : `${a} — ${b}`;
+}
+
+function bar(events: LifeEvent[], birth: Date, now: Date) {
+  const ns = 'http://www.w3.org/2000/svg', W = 860, last = events[events.length - 1].end.getTime();
+  const x = (t: number) => 14 + ((W - 28) * (t - birth.getTime())) / (last - birth.getTime());
+  const s = document.createElementNS(ns, 'svg');
+  const add = (tag: string, at: Record<string, string | number>, text = '') => {
+    const n = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(at)) n.setAttribute(k, String(v));
+    if (text) n.textContent = text;
+    s.append(n);
+  };
+  s.setAttribute('viewBox', `0 0 ${W} 96`); s.setAttribute('class', 'll__bar'); s.setAttribute('role', 'img');
+  s.setAttribute('aria-label', 'Линия жизни: золотые точки — важные возрасты, оранжевая — сегодня');
+  const nx = Math.min(x(now.getTime()), W - 14);
+  add('line', { x1: 14, y1: 66, x2: W - 14, y2: 66, stroke: '#B4975D', 'stroke-width': 3, opacity: 0.4 });
+  add('line', { x1: 14, y1: 66, x2: nx, y2: 66, stroke: '#B4975D', 'stroke-width': 5 });
+  for (const e of events) add('circle', { cx: x((e.start.getTime() + e.end.getTime()) / 2), cy: 66, r: 10, fill: e.end < now ? '#B4975D' : '#EEEBE6', stroke: '#B4975D', 'stroke-width': 3 });
+  add('circle', { cx: nx, cy: 66, r: 14, fill: '#EC4400' });
+  add('text', { x: Math.max(75, Math.min(W - 75, nx)), y: 34, 'text-anchor': 'middle', 'font-weight': 600, fill: '#21212C' }, 'вы здесь');
+  return s;
+}
+
+$('ll-form').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  err.hidden = true;
+  const [d, m, y] = [Number(val('l-day')), Number(val('l-month')), Number(val('l-year').trim())];
+  const birth = new Date(Date.UTC(y, m - 1, d, 12));
+  const fail = (t: string) => { err.textContent = t; err.hidden = false; out.hidden = true; };
+  if (!d || !m || !y) return fail('Укажите день, месяц и год рождения.');
+  if (!(y >= 1930 && y <= 2012)) return fail('Калькулятор работает для годов рождения с 1930 по 2012.');
+  if (birth.getUTCDate() !== d) return fail('Такой даты нет в календаре. Проверьте день и месяц.');
+
+  let events: LifeEvent[];
+  try {
+    const eph = (await import('../data/lifeLineEphemeris.json')).default;
+    events = lifeLine(birth, eph);
+  } catch { return fail('Не получилось загрузить таблицы планет. Проверьте интернет и попробуйте ещё раз.'); }
+
+  const now = new Date();
+  // Текущим считаем период с запасом в четыре месяца по краям
+  const pad = 122 * 864e5;
+  const isNow = (e: LifeEvent) => e.start.getTime() - pad <= now.getTime() && now.getTime() <= e.end.getTime() + pad;
+  const past = events.filter((e) => !isNow(e) && e.end < now);
+  const cur = events.filter(isNow);
+  const next = events.filter((e) => !isNow(e) && e.start > now);
+  const answers = new Map<string, boolean>();
+  const ageAt = (t: Date) => Math.floor((t.getTime() - birth.getTime()) / YEAR);
+  const ageText = (e: LifeEvent) => { const a = ageAt(e.start), b = ageAt(e.end); return `${a === b ? a : `${a}–${b}`} ${plural(b, ['год', 'года', 'лет'])}`; };
+
+  const item = (e: LifeEvent, cls = '') => {
+    const li = el('li', `ll__item ${cls}`), box = el('div', 'll__box');
+    box.append(el('p', 'll__date', `${period(e)} · ${ageText(e)}`), el('h3', '', e.point.title));
+    li.append(box);
+    return { li, box };
+  };
+
+  out.replaceChildren(bar(events, birth, now));
+  const end = el('div', 'calc-card ll__end');
+  const drawEnd = () => {
+    const yes = [...answers.values()].filter(Boolean).length, n = answers.size;
+    const head = !past.length ? 'Ваша линия только начинается' : n < past.length ? 'Отметьте прошлое' : `Совпало ${yes} из ${past.length}`;
+    const text = !past.length ? 'Всё главное впереди. Сохраните вопросы на потом.'
+      : n < past.length ? `Осталось ${past.length - n}. Потом покажу, сколько совпало.`
+      : yes / past.length >= 0.7 ? 'Звёзды вас знают. Или вы хорошо умеете замечать перемены.'
+      : yes / past.length >= 0.4 ? 'Половина ваша, половина мимо. Так бывает чаще всего.'
+      : 'Вы живёте не по расписанию. И это тоже линия.';
+    end.replaceChildren(el('h2', '', head), el('p', 'calc-card__quote', text));
+    if (n < past.length) return;
+    const upcoming = next[0];
+    const list = [
+      ...past.slice(-5).map((e) => ({ text: e.point.title, mark: answers.get(e.point.id) ? 'yes' as const : 'no' as const })),
+      ...(cur.length ? cur.map((e) => ({ text: e.point.title, mark: 'now' as const })) : [{ text: 'Я здесь', mark: 'now' as const }]),
+      ...next.slice(0, 1).map((e) => ({ text: e.point.title, mark: 'next' as const })),
+    ];
+    end.append(...cardButton({
+      top: 'Моя линия жизни', title: cur[0]?.point.title ?? 'Между точками', nick: past.length ? `Прошлое совпало: ${yes} из ${past.length}` : 'Всё впереди',
+      text: upcoming ? `Дальше: ${upcoming.point.title.toLowerCase()}` : 'Полный круг пройден', list,
+      footer: 'Проверить свою: celestea.xyz/life-line', fileName: 'life-line.png',
+    }), el('p', 'calc__privacy', 'Дат на карточке нет.'));
+  };
+
+  const list = el('ol', 'll__list');
+  if (past.length) {
+    out.append(el('h2', 'll__part', 'Что было'));
+    for (const e of past) {
+      const { li, box } = item(e);
+      const ask = el('div', 'll__ask');
+      ask.setAttribute('role', 'group'); ask.setAttribute('aria-label', `${e.point.title}: совпало?`);
+      const btns = ([['Было', true], ['Не было', false]] as const).map(([t, v]) => {
+        const b = el('button', '', t) as HTMLButtonElement;
+        b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', () => {
+          answers.set(e.point.id, v);
+          btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+          li.classList.toggle('is-yes', v);
+          drawEnd();
+        });
+        return b;
+      });
+      ask.append(...btns);
+      box.append(el('p', '', e.point.ask), el('p', 'll__sky', e.point.sky), ask);
+      list.append(li);
+    }
+    out.append(list);
+  }
+
+  out.append(el('h2', 'll__part', 'Сейчас'));
+  const nowList = el('ol', 'll__list');
+  for (const e of cur) {
+    const { li, box } = item(e, 'is-now');
+    box.append(el('p', '', e.point.about), el('p', '', e.point.tip), el('p', 'll__sky', e.point.sky));
+    nowList.append(li);
+  }
+  const yr = Math.max(2027, now.getUTCFullYear()), py = personalYear(d, m, yr), p = personalYears[py - 1];
+  const li = el('li', 'll__item is-now'), box = el('div', 'll__box');
+  const link = el('p'); const a = el('a', '', 'Подробнее о личном годе') as HTMLAnchorElement; a.href = `/personal-year/#year-${py}`; link.append(a);
+  box.append(el('p', 'll__date', `${yr} год`), el('h3', '', `Личный год ${py}: ${p.nick.toLowerCase()}`), el('p', '', p.about), link);
+  if (!cur.length) {
+    const prev = past[past.length - 1], nx = next[0];
+    const t = prev && nx ? `Вы между точками «${prev.point.title}» и «${nx.point.title}». Больших возрастных точек сейчас нет, поэтому главная тема — личный год.` : nx ? `Первая точка впереди: «${nx.point.title}».` : 'Все круги пройдены. Дальше только ваш ритм.';
+    box.insertBefore(el('p', '', t), box.children[2]);
+  }
+  li.append(box); nowList.append(li); out.append(nowList);
+
+  if (next.length) {
+    out.append(el('h2', 'll__part', 'Что впереди'));
+    const make = (e: LifeEvent) => {
+      const r = item(e);
+      r.box.append(el('p', '', e.point.about), el('p', '', e.point.tip), el('p', 'll__sky', e.point.sky));
+      return r.li;
+    };
+    const first = el('ol', 'll__list'); first.append(...next.slice(0, 2).map(make)); out.append(first);
+    if (next.length > 2) {
+      const more = el('details', 'll__later'), rest = el('ol', 'll__list');
+      rest.append(...next.slice(2).map(make));
+      more.append(el('summary', '', 'Показать дальше'), rest); out.append(more);
+    }
+  }
+  drawEnd();
+  out.append(end);
+  out.hidden = false;
+  out.focus({ preventScroll: true });
+  out.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+});
+</script>
