@@ -3,7 +3,7 @@ title: "Ритуал от долгов на убывающей Луне: чёр�
 description: "Ритуалы от долгов на убывающей Луне: чёрная нить и соляная ванна. Что они дают на самом деле и какие шаги правда уменьшают долг."
 pubDate: 2026-01-19
 updatedDate: 2026-12-24
-image: "/assets/img/blog/debt-releases.jpg"
+image: "/assets/img/blog/money-changer.jpg"
 tags: ["ритуалы", "долги", "очищение", "луна", "энергетика"]
 slug: "debt-release-ritual"
 category: "rituals"
@@ -73,3 +73,4 @@ category: "rituals"
 
 - [Метод снежного кома](https://en.wikipedia.org/wiki/Debt-snowball_method): с какого долга начинать и что показали исследования (на английском).
 - [Названия дней недели](https://en.wikipedia.org/wiki/Names_of_the_days_of_the_week): почему четверг связан с Юпитером, а суббота с Сатурном (на английском).
+- Обложка: Квентин Массейс, [«Меняла с женой»](https://en.wikipedia.org/wiki/The_Money_Changer_and_His_Wife), 1514 год, общественное достояние.
