@@ -32,6 +32,11 @@
 .calc__text p + p { margin-top: 12px; }
 .calc__text a { text-decoration: underline; text-underline-offset: 3px; }
 .calc__scroll { overflow-x: auto; margin: 12px 0; }
+@media (max-width: 560px) {
+  .calc__scroll table { width: 100%; min-width: 0; font-size: 0.9rem; }
+  .calc__scroll table :is(th, td) { padding-left: 0; padding-right: 10px; hyphens: auto; }
+  .calc__scroll table td:first-child { hyphens: manual; }
+}
 .calc table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
 .calc th, .calc td { padding: 10px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(180, 151, 93, 0.35); }
 .calc th { font-weight: 600; }
