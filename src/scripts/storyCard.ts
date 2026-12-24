@@ -4,6 +4,8 @@ export interface StoryCard {
   image?: string; symbol?: string;
   /** Высокая картинка (карта Таро) вместо круга */
   tall?: boolean;
+  /** Вертикальный список вместо круга: подпись и отметка */
+  list?: { text: string; mark: 'yes' | 'no' | 'now' | 'next' }[];
 }
 
 const SERIF = '"Cormorant Garamond", Georgia, serif';
@@ -29,7 +31,17 @@ async function draw(card: StoryCard): Promise<Blob> {
   const x = c.getContext('2d')!;
   x.fillStyle = '#EEEBE6'; x.fillRect(0, 0, 1080, 1920);
   x.strokeStyle = '#B4975D'; x.lineWidth = 3; x.strokeRect(60, 60, 960, 1800);
-  if (!card.tall) {
+  if (card.list) {
+    const gap = Math.min(92, 720 / card.list.length), top = 600 - (gap * (card.list.length - 1)) / 2;
+    x.beginPath(); x.moveTo(250, top); x.lineTo(250, top + gap * (card.list.length - 1)); x.stroke();
+    x.textAlign = 'left'; x.font = `600 60px ${SERIF}`;
+    card.list.forEach((r, n) => {
+      const y = top + n * gap;
+      x.beginPath(); x.arc(250, y, r.mark === 'now' ? 21 : 14, 0, Math.PI * 2);
+      x.fillStyle = r.mark === 'now' ? '#EC4400' : r.mark === 'yes' ? '#B4975D' : '#EEEBE6'; x.fill(); x.stroke();
+      x.fillStyle = r.mark === 'next' ? '#8A8478' : '#21212C'; x.fillText(r.text, 310, y + 18, 640);
+    });
+  } else if (!card.tall) {
     x.beginPath(); x.arc(540, 600, 300, 0, Math.PI * 2); x.stroke();
     for (let k = 0; k < 12; k++) {
       const a = (k * Math.PI) / 6;
