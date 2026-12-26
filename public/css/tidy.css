@@ -132,6 +132,17 @@ html body :is(.compat-facts, .compat-section, .compat-more) { margin-top: 26px; 
 /* Подвал и служебные страницы */
 html body .footer { padding-top: 40px; padding-bottom: 24px; }
 html body .footer .logo { font-size: 1.75rem; }
+html body .footer__wrapper { flex-wrap: nowrap; gap: 56px; padding-right: 0; }
+html body .footer__left { flex: 0 0 240px; max-width: 240px; }
+html body .footer__menus { display: grid; flex: 1; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 32px 28px; width: auto; }
+html body .footer__col ul { gap: 10px; margin-top: 14px; }
+@media (max-width: 1024px) {
+  html body .footer__wrapper { flex-direction: column; gap: 32px; }
+  html body .footer__left { flex: none; max-width: 420px; }
+}
+@media (max-width: 720px) {
+  html body .footer__menus { grid-template-columns: 1fr 1fr; justify-content: stretch; }
+}
 html body .static-page { margin-top: 28px; padding-bottom: 52px; }
 
 html body .calc h3 { font-size: 0.9375rem; }
