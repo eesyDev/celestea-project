@@ -9,6 +9,7 @@ const tools = {
   'life-line': { title: 'Ваша линия жизни', text: 'Важные точки вашей жизни по дате рождения: проверьте прошлое и посмотрите, что впереди.', btn: 'Показать мою линию' },
   venus: { title: 'В каком знаке ваша Венера', text: 'Как вы любите, что вас притягивает и какой стиль вам идёт. Нужна только дата рождения.', btn: 'Узнать свою Венеру' },
   'moon-sign': { title: 'В каком знаке ваша Луна', text: 'Что вас успокаивает, что обижает и как вы любите. Нужна только дата рождения.', btn: 'Узнать свою Луну' },
+  ascendant: { title: 'Какой у вас асцендент', text: 'Каким вас видят при знакомстве. Нужны дата, время и город рождения.', btn: 'Рассчитать асцендент' },
   lilith: { title: 'В каком знаке ваша Лилит', text: 'Что вы в себе прячете и какая сила за этим стоит. Нужна только дата рождения.', btn: 'Узнать свою Лилит' },
   'goddess-test': { title: 'Тест «Какая ты богиня»', text: 'Тест из 10 вопросов: Афродита, Артемида, Геката или кто-то ещё.', btn: 'Пройти тест' },
   'love-match': { title: 'Подходите ли вы друг другу', text: 'Сравните Венеру и Луну по двум датам рождения.', btn: 'Проверить пару' },
@@ -20,8 +21,9 @@ type Tool = keyof typeof tools;
 const bySlug: [RegExp, Tool][] = [
   [/chiron|karmic-nodes|nodes-leo|^saturn-(transformation|neptune)/, 'life-line'],
   [/lilith|12th-house/, 'lilith'],
-  [/privorot|descendant|7th-house/, 'love-match'],
-  [/moon-in-signs|moon-relaxation|natal-chart-houses/, 'moon-sign'],
+  [/ascendant|descendant|7th-house|natal-chart-houses/, 'ascendant'],
+  [/privorot/, 'love-match'],
+  [/moon-in-signs|moon-relaxation/, 'moon-sign'],
   [/personal-year|destiny-number|saturn-askiza|fire-goat|fire-horse/, 'personal-year'],
   [/moon-cycle|hair-growth|astrology-calendar/, 'moon-calendar'],
 ];

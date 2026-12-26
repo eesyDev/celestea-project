@@ -1,0 +1,344 @@
+---
+import '../styles/calc.css';
+import MainLayout from '../layouts/MainLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { venusSigns } from '../data/venusSigns';
+import { ascSigns } from '../data/ascSigns';
+
+const YEAR_FROM = 1930, YEAR_TO = 2035;
+const months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+const signs = venusSigns.map((v, i) => ({ slug: v.slug, name: v.name, prep: v.prep, img: v.img, ...ascSigns[i] }));
+
+const faqItems = [
+  { question: 'Как рассчитать асцендент?', answer: 'Нужны дата, точное время и город рождения. Введите их в калькулятор: он сам найдёт часовой пояс, который действовал в вашем городе в тот день, и посчитает знак и градус.' },
+  { question: 'Можно ли узнать асцендент без времени рождения?', answer: 'Точно нельзя: за сутки на востоке проходит весь зодиак. Отметьте в калькуляторе «Не знаю время», и он покажет, в какие часы того дня восходил каждый знак. Иногда хватает маминого «родилась под утро».' },
+  { question: 'Где посмотреть время рождения?', answer: 'На бирке из роддома, в обменной карте или выписке. Ещё можно запросить архив роддома или спросить родных. В свидетельстве о рождении время обычно не пишут.' },
+  { question: 'Моего города нет в списке. Что делать?', answer: 'Выберите ближайший город в том же часовом поясе. Если до него меньше 50 километров, асцендент сдвинется на градус-два, и знак почти всегда останется тем же.' },
+  { question: 'Почему другой сайт показывает другой асцендент?', answer: 'Чаще всего он взял другой часовой пояс. В СССР действовало декретное время, а с 1981 года ещё и летнее, и ошибка в один час нередко меняет знак. Сравните пояс: мы пишем его под результатом.' },
+  { question: 'Чем асцендент отличается от знака зодиака?', answer: 'Знак зодиака определяют по Солнцу, и он один у всех, кто родился в этот день. Асцендент зависит от минуты и места. По традиции Солнце говорит о характере, а асцендент о том, какой вас видят при знакомстве.' },
+];
+---
+
+<MainLayout
+  title="Асцендент онлайн: калькулятор по дате и времени | Celestea"
+  description="Рассчитайте асцендент по дате, времени и городу рождения. Часовой пояс и летнее время СССР учитываются сами. Если времени не знаете, покажем варианты."
+  breadcrumbs={[{ name: 'Главная', url: '/' }, { name: 'Калькулятор асцендента', url: '/ascendant/' }]}
+  faqItems={faqItems}
+>
+  <Header />
+  <main class="calc">
+    <div class="container">
+      <header class="calc__head">
+        <p class="pre-title">Калькулятор</p>
+        <h1 class="h1">Асцендент по дате, времени и городу рождения</h1>
+        <p class="calc__lead">Асцендент показывает, какой вас видят при знакомстве. Заодно узнаете знаки Солнца и Луны.</p>
+      </header>
+
+      <form id="asc-form" class="calc__form ym-hide-content" novalidate autocomplete="off">
+        <fieldset>
+          <legend>Дата рождения</legend>
+          <div class="calc__row">
+            <label><span>День</span><select id="v-day" class="ym-disable-keys"><option value="">—</option>{Array.from({ length: 31 }, (_, i) => <option value={i + 1}>{i + 1}</option>)}</select></label>
+            <label><span>Месяц</span><select id="v-month" class="ym-disable-keys"><option value="">—</option>{months.map((m, i) => <option value={i}>{m}</option>)}</select></label>
+            <label><span>Год</span><input id="v-year" class="ym-disable-keys" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1992" /></label>
+          </div>
+        </fieldset>
+        <div class="calc__row asc-row">
+          <label><span>Время рождения</span><input id="v-time" class="ym-disable-keys" type="time" /></label>
+          <div class="asc-city">
+            <label for="v-city"><span>Город рождения</span></label>
+            <input id="v-city" class="ym-disable-keys" type="text" placeholder="Начните вводить" role="combobox" aria-expanded="false" aria-controls="city-list" aria-autocomplete="list" autocomplete="off" autocorrect="off" spellcheck="false" />
+            <ul id="city-list" class="asc-list" role="listbox" aria-label="Города" hidden></ul>
+          </div>
+        </div>
+        <label class="asc-check"><input id="v-unknown" type="checkbox" /> Не знаю время</label>
+        <details class="calc__more">
+          <summary>Указать часовой пояс вручную</summary>
+          <div class="calc__row asc-tz">
+            <label><span>Часовой пояс</span><select id="v-tz"><option value="">Определить по городу</option>{Array.from({ length: 27 }, (_, i) => i - 12).map((z) => <option value={z}>UTC{z >= 0 ? '+' : '−'}{Math.abs(z)}</option>)}</select></label>
+          </div>
+        </details>
+        <button type="submit" class="btn btn--primary">Рассчитать асцендент</button>
+        <p id="v-error" class="calc__error" role="alert" hidden></p>
+        <p class="calc__privacy">Расчёт идёт в вашем браузере. Данные мы не сохраняем и никуда не отправляем.</p>
+      </form>
+
+      <section id="asc-result" class="calc__result" tabindex="-1" aria-live="polite" hidden></section>
+
+      <section class="calc__text">
+        <h2>Что такое асцендент</h2>
+        <p><strong>Асцендент — это знак зодиака, который поднимался над восточным горизонтом в минуту вашего рождения.</strong> Его ещё называют восходящим знаком. В астрологии он описывает первое впечатление, манеру держаться и стиль.</p>
+        <p>Земля делает оборот за сутки, и за это время на востоке по очереди проходят все двенадцать знаков. В среднем на каждый уходит два часа, но в Москве Рыбы поднимаются за 42 минуты, а Дева почти за три часа. Поэтому двойняшки с разницей в полчаса иногда получают разные асценденты.</p>
+        <p>Есть простая проверка. У тех, кто родился на восходе, асцендент обычно совпадает со знаком Солнца. У тех, кто родился на закате, он в противоположном знаке.</p>
+      </section>
+
+      <section class="calc__text">
+        <h2>Асцендент в знаках: таблица</h2>
+        <div class="calc__scroll">
+          <table class="calc__stack">
+            <thead><tr><th>Асцендент</th><th>Прозвище</th><th>За что вас принимают</th></tr></thead>
+            <tbody>{signs.map((s) => <tr><td><a href={`#${s.slug}`}>{s.prep}</a></td><td>{s.nick}</td><td>{s.mistake}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="calc__signs">
+        {signs.map((s) => (
+          <article id={s.slug} class="calc-item">
+            <img src={`/assets/img/${s.img}.png`} alt="" width="72" height="72" loading="lazy" />
+            <h2>Асцендент {s.prep}</h2>
+            <div class="calc-item__body">
+              <h3>Первое впечатление</h3><p>{s.first}</p>
+              <h3>Стиль</h3><p>{s.style}</p>
+              <h3>Кто притягивает</h3><p>{s.pair}</p>
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <section class="calc__text">
+        <h2>Как мы считаем</h2>
+        <p>Калькулятор работает для дат с {YEAR_FROM} по {YEAR_TO} год, в тропическом зодиаке. Градус асцендента мы сверили со Swiss Ephemeris, программой, которой пользуются астрологи. Часовой пояс берём из международной базы часовых поясов: в ней есть декретное и летнее время СССР и переводы стрелок после него.</p>
+        <p>В отдельных районах время могло отличаться от областного, особенно с 1989 по 1992 год. Если вы точно знаете свой пояс, укажите его вручную.</p>
+        <p>За полярным кругом, например в Мурманске и Норильске, знаки восходят не по порядку: некоторые быстро сменяют друг друга за пару часов. Это не ошибка расчёта, но время там нужно знать особенно точно.</p>
+        <p>Положение знаков над горизонтом — это астрономия. А толкование — традиция, научных подтверждений у него нет.</p>
+        <p>Названия и координаты городов: <a href="https://www.geonames.org/" rel="noopener">GeoNames</a>, лицензия <a href="https://creativecommons.org/licenses/by/4.0/deed.ru" rel="noopener">CC BY 4.0</a>, список сокращён и поправлен.</p>
+      </section>
+
+      <section class="calc__text">
+        <h2>Часто задаваемые вопросы</h2>
+        {faqItems.map((f) => <div class="calc__faq"><h3>{f.question}</h3><p>{f.answer}</p></div>)}
+        <p>Дальше по теме: <a href="/blog/ascendant-mask/">почему вы не похожи на свой знак</a>, <a href="/blog/natal-chart-houses/">12 домов в натальной карте</a>, <a href="/blog/7th-house-marriage/">7 дом и брак</a>, <a href="/moon-sign/">знак Луны</a>, <a href="/venus/">Венера по дате рождения</a>.</p>
+      </section>
+    </div>
+  </main>
+  <Footer />
+</MainLayout>
+
+<style is:global>
+.asc-row { grid-template-columns: 1fr 1.9fr; margin-top: 16px; }
+.asc-tz { grid-template-columns: 1fr; margin-top: 12px; }
+.asc-city { position: relative; }
+.asc-list { position: absolute; z-index: 5; top: 100%; right: 0; left: 0; max-height: 320px; margin: 4px 0 0; padding: 0; overflow-y: auto; list-style: none; background: var(--white); border: 1px solid var(--gold); }
+.asc-list li { padding: 10px 12px; cursor: pointer; line-height: 1.3; }
+.asc-list li small { display: block; font-size: 0.8125rem; opacity: 0.75; }
+.asc-list li[aria-selected='true'], .asc-list li:hover { background: var(--light-gold); }
+.asc-check { display: flex; align-items: center; gap: 10px; margin-top: 14px; cursor: pointer; }
+.asc-check input { width: 20px; height: 20px; accent-color: var(--orange); }
+.asc-trio { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 28px; margin: 0 0 28px; padding: 0; list-style: none; text-align: center; }
+.asc-times { width: 100%; }
+.calc .asc-times td { padding: 10px 10px 10px 0; }
+.asc-times td:not(:last-child) { white-space: nowrap; }
+@media (max-width: 480px) { .asc-row { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+import { venusSigns } from '../data/venusSigns';
+import { ascSigns } from '../data/ascSigns';
+import { cardButton } from '../scripts/storyCard';
+import { moonState } from '../scripts/moon';
+import type { City } from '../scripts/ascendant';
+
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const form = $<HTMLFormElement>('asc-form');
+const out = $('asc-result');
+const err = $('v-error');
+const input = $<HTMLInputElement>('v-city');
+const list = $('city-list');
+const timeInput = $<HTMLInputElement>('v-time');
+const unknown = $<HTMLInputElement>('v-unknown');
+const HOUR = 3600000, DAY = 24 * HOUR;
+
+// Список городов большой, поэтому загружаем его, когда он понадобился
+let loading: Promise<typeof import('../scripts/ascendant')> | null = null;
+const load = () => (loading ??= import('../scripts/ascendant').catch((e) => { loading = null; throw e; }));
+
+const el = (tag: string, cls = '', text = '') => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text) n.textContent = text;
+  return n;
+};
+const fail = (msg: string) => { err.textContent = msg; err.hidden = false; out.hidden = true; };
+
+let city: City | null = null;
+let shown: City[] = [];
+let active = -1;
+
+function close() {
+  list.hidden = true; active = -1;
+  input.setAttribute('aria-expanded', 'false');
+  input.removeAttribute('aria-activedescendant');
+}
+function pick(c: City) {
+  city = c;
+  input.value = `${c.name}, ${c.label}`;
+  close();
+}
+function mark(i: number) {
+  active = i;
+  [...list.children].forEach((li, n) => li.setAttribute('aria-selected', String(n === i)));
+  input.setAttribute('aria-activedescendant', `city-${i}`);
+  list.children[i]?.scrollIntoView({ block: 'nearest' });
+}
+async function suggest() {
+  const asked = input.value;
+  let found: City[];
+  try { found = (await load()).findCities(asked); } catch { return; }
+  if (asked !== input.value || city || document.activeElement !== input) return;
+  shown = found;
+  if (!shown.length) return close();
+  list.replaceChildren(...shown.map((c, i) => {
+    const li = el('li', '', c.name);
+    li.id = `city-${i}`; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', 'false');
+    li.append(el('small', '', c.label));
+    li.addEventListener('mousedown', (e) => e.preventDefault());
+    li.addEventListener('click', () => pick(c));
+    return li;
+  }));
+  active = -1;
+  input.removeAttribute('aria-activedescendant');
+  list.hidden = false;
+  input.setAttribute('aria-expanded', 'true');
+}
+input.addEventListener('focus', () => { load().catch(() => {}); if (city) input.select(); });
+input.addEventListener('input', () => { city = null; suggest(); });
+input.addEventListener('blur', close);
+input.addEventListener('keydown', (e) => {
+  if (list.hidden) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    const n = shown.length;
+    mark(e.key === 'ArrowDown' ? (active + 1) % n : (active - 1 + n) % n);
+  } else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); pick(shown[active]); }
+  else if (e.key === 'Escape') close();
+});
+unknown.addEventListener('change', () => { timeInput.disabled = unknown.checked; if (unknown.checked) timeInput.value = ''; });
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  err.hidden = true;
+  close();
+  const dayRaw = $<HTMLSelectElement>('v-day').value;
+  const monthRaw = $<HTMLSelectElement>('v-month').value;
+  const yearRaw = $<HTMLInputElement>('v-year').value.trim();
+  if (!dayRaw || !monthRaw || !/^\d{4}$/.test(yearRaw)) return fail('Укажите день, месяц и год рождения, год четырьмя цифрами.');
+  const [d, m, y] = [Number(dayRaw), Number(monthRaw), Number(yearRaw)];
+  const midnight = Date.UTC(y, m, d);
+  if (new Date(midnight).getUTCDate() !== d) return fail('Такой даты нет в календаре. Проверьте день и месяц.');
+  if (!unknown.checked && !timeInput.value) return fail('Укажите время рождения или отметьте «Не знаю время».');
+  if (!input.value.trim()) return fail('Укажите город рождения.');
+
+  let a: Awaited<ReturnType<typeof load>>;
+  try { a = await load(); } catch { return fail('Не загрузился список городов. Проверьте интернет и попробуйте ещё раз.'); }
+  if (y < a.YEAR_FROM || y > a.YEAR_TO) return fail(`Калькулятор работает для дат с ${a.YEAR_FROM} по ${a.YEAR_TO} год.`);
+  if (!city) {
+    const q = a.plain(input.value);
+    const same = a.findCities(input.value, 20).filter((c) => [c.name, ...c.alias].some((n) => a.plain(n) === q));
+    // «Москва» так называется сейчас, а остальные совпадения — старые имена посёлков
+    const now = same.filter((c) => a.plain(c.name) === q);
+    if (same.length !== 1 && !(now.length === 1 && now[0] === same[0])) {
+      input.focus(); suggest();
+      return fail(same.length ? 'Таких городов несколько. Выберите свой из списка.' : 'Выберите город из списка. Если вашего нет, возьмите ближайший.');
+    }
+    pick(same[0]);
+  }
+  const c = city!;
+  const manual = $<HTMLSelectElement>('v-tz').value;
+  let offsetAt: (t: number) => number, toUtc: (local: number) => number[];
+  if (manual) {
+    offsetAt = () => Number(manual) * HOUR;
+    toUtc = (local) => [local - Number(manual) * HOUR];
+  } else {
+    try { a.zoneOffset(midnight, c.zone); } catch {
+      form.querySelector('details')!.open = true;
+      return fail('Браузер не знает часовой пояс этого города. Укажите его вручную.');
+    }
+    offsetAt = (t) => a.zoneOffset(t, c.zone);
+    toUtc = (local) => a.toUtc(local, c.zone);
+  }
+  const clock = (t: number) => new Date(Math.round((t + offsetAt(t)) / 60000) * 60000).toISOString().slice(11, 16);
+  const utc = (t: number) => {
+    const min = Math.round(offsetAt(t) / 60000), abs = Math.abs(min);
+    return `UTC${min < 0 ? '−' : '+'}${Math.floor(abs / 60)}${abs % 60 ? ':' + String(abs % 60).padStart(2, '0') : ''}`;
+  };
+
+  out.replaceChildren();
+  if (unknown.checked) {
+    const from = toUtc(midnight)[0], to = toUtc(midnight + DAY)[0];
+    const rows = a.signsBetween(from, to, c);
+    const card = el('div', 'calc-card');
+    card.append(el('p', 'pre-title', `${c.name}, ${utc(from + DAY / 2)}`), el('h2', '', 'Асценденты вашего дня'),
+      el('p', 'calc-card__quote', 'Вспомните хотя бы «утром» или «после обеда» и прочитайте подходящие знаки.'));
+    const table = el('table', 'asc-times');
+    const body = el('tbody');
+    for (const r of rows) {
+      const tr = el('tr'), sign = el('td'), link = el('a', '', venusSigns[r.sign].prep) as HTMLAnchorElement;
+      link.href = `#${venusSigns[r.sign].slug}`; link.style.textDecoration = 'underline';
+      sign.append(link);
+      tr.append(el('td', '', `${clock(r.from)}–${r.to === to ? '24:00' : clock(r.to)}`), sign, el('td', '', ascSigns[r.sign].nick));
+      body.append(tr);
+    }
+    table.append(body); card.append(table);
+    out.append(card);
+  } else {
+    const [hh, mm] = timeInput.value.split(':').map(Number);
+    const local = midnight + (hh * 60 + mm) * 60000;
+    const times = toUtc(local);
+    if (times.length > 1) out.append(el('p', 'calc__note', 'В эту ночь стрелки переводили назад, и ваш час был на часах дважды. Ниже оба варианта.'));
+    else if (times[0] + offsetAt(times[0]) !== local) out.append(el('p', 'calc__note', 'В эту ночь стрелки переводили вперёд, и такого времени на часах не было. Мы посчитали по времени до перевода. Проверьте, нет ли ошибки.'));
+    for (const t of times) render(t);
+  }
+
+  function render(t: number) {
+    const deg = a.ascendant(t, c.lat, c.lon);
+    const i = Math.floor(deg / 30);
+    const v = venusSigns[i], s = ascSigns[i];
+    const w = a.signWindow(t, c);
+    const before = (t - w.from) / 60000, after = (w.to - t) / 60000;
+    if (Math.min(before, after) < 15) {
+      const other = Math.floor(a.ascendant(before < after ? w.from - 2000 : w.to + 2000, c.lat, c.lon) / 30);
+      out.append(el('p', 'calc__note', `Вы родились близко к смене знака. Если время записали неточно, ваш асцендент может быть ${venusSigns[other].prep}. Прочитайте и его описание ниже на странице.`));
+    }
+    const sky = moonState(t);
+    // У самой границы знака не хватает точности ряда, поэтому говорим об этом прямо
+    const place = (lon: number, slack: number) => {
+      const near = lon % 30;
+      const k = Math.floor(lon / 30);
+      if (near < slack) return `на границе знаков ${venusSigns[(k + 11) % 12].name} и ${venusSigns[k].name}`;
+      if (near > 30 - slack) return `на границе знаков ${venusSigns[k].name} и ${venusSigns[(k + 1) % 12].name}`;
+      return venusSigns[k].prep;
+    };
+    const sun = place((sky.moon - sky.elongation + 360) % 360, 0.02), moon = place(sky.moon, 0.05);
+
+    const card = el('div', 'calc-card');
+    const img = el('img') as HTMLImageElement;
+    img.src = `/assets/img/${v.img}_2x.png`; img.alt = ''; img.width = 140; img.height = 140;
+    card.append(img, el('p', 'pre-title', s.nick), el('h2', '', `Ваш асцендент ${v.prep}`), el('p', 'calc-card__quote', s.card));
+    const trio = el('ul', 'asc-trio');
+    for (const x of [`Градус: ${Math.floor(deg % 30)}°`, `Солнце ${sun}`, `Луна ${moon}`]) trio.append(el('li', '', x));
+    card.append(trio);
+    const grid = el('div', 'calc-card__grid');
+    const range = t - w.from >= DAY - 60000 ? '' : `Этот знак восходил с ${clock(w.from)} до ${clock(w.to)}. `;
+    for (const [h, text] of [
+      ['Первое впечатление', s.first], ['Стиль', s.style], ['За что вас принимают', s.mistake],
+      ['Кто притягивает', `Напротив, в 7 доме, у вас ${venusSigns[(i + 6) % 12].name}. ${s.pair}`],
+      ['Вопрос себе', s.ask],
+      ['Насколько это точно', `${range}Мы взяли пояс ${utc(t)}: ${manual ? 'его указали вы' : `он действовал в тот день в городе ${c.name}`}.`],
+    ]) {
+      const b = el('div'); b.append(el('h3', '', h), el('p', '', text)); grid.append(b);
+    }
+    card.append(grid);
+    card.append(...cardButton({
+      top: 'Мой асцендент', title: v.prep, nick: s.nick, text: s.card,
+      image: `/assets/img/${v.img}_2x.png`, footer: 'Узнать свой: celestea.xyz/ascendant', fileName: `ascendant-${v.slug}.png`,
+    }));
+    out.append(card);
+  }
+
+  out.hidden = false;
+  out.focus({ preventScroll: true });
+  out.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+});
+</script>
