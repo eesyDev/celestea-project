@@ -57,7 +57,13 @@ html body .blog { padding-bottom: 64px; }
 html body .blog__wrapper { margin-top: 28px; }
 html body .blog__item { border-radius: var(--r); overflow: hidden; }
 html body .blog__item-img { height: 200px; }
-html body .blog__item-info { padding: 20px; }
+html body .blog__item { display: flex; flex-direction: column; height: auto; }
+html body .blog__item-info { display: flex; flex: 1; flex-direction: column; align-items: flex-start; padding: 22px 24px 24px; }
+html body .blog__item-title { margin: 0 0 12px; font-family: var(--font-family-serif); font-size: 1.625rem; font-weight: 700; line-height: 1.15; font-variant-numeric: lining-nums; }
+html body .blog__item-title a { color: inherit; text-decoration: none; }
+html body .blog__item-title a:hover { color: var(--orange); }
+html body .blog__item-text { display: -webkit-box; margin: 0 0 20px; overflow: hidden; font-size: 0.9375rem; line-height: 1.5; color: #62626f; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+html body .blog .blog__item-info .btn { margin-top: auto; }
 html body .blog .text { margin-top: 10px; font-size: 0.9375rem; }
 html body .blog .btn { margin-top: 18px; }
 html body .moon-today { height: auto; padding: clamp(40px, 5vw, 64px) 0; }
@@ -75,7 +81,6 @@ html body .posts-grid, html body .related-posts__grid { gap: 20px; margin-bottom
 html body .post-card { border-radius: var(--r); overflow: hidden; }
 html body .post-card__img { height: 180px; }
 html body .post-card__body { padding: 18px 20px 20px; }
-html body .post-card__title { font-size: 1.1875rem; line-height: 1.25; }
 html body .post-card__tags { margin-bottom: 8px; }
 html body .post-card__excerpt { margin-bottom: 14px; }
 html body .post-card__footer { padding-top: 12px; }
