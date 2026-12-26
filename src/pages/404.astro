@@ -1,0 +1,31 @@
+---
+import '../styles/calc.css';
+import MainLayout from '../layouts/MainLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<MainLayout title="Страница не найдена | Celestea" description="Такой страницы на Celestea нет. Вот что можно открыть вместо неё." noindex={true}>
+  <Header />
+  <main class="calc">
+    <div class="container">
+      <header class="calc__head">
+        <p class="pre-title">Ошибка 404</p>
+        <h1 class="h1">Здесь пусто</h1>
+        <p class="calc__lead">Такой страницы нет: адрес мог измениться или в нём опечатка. Меркурий, скорее всего, ни при чём.</p>
+        <a href="/blog/" class="btn btn--primary" style="display:inline-flex;margin-top:24px">Открыть блог</a>
+      </header>
+      <section class="calc__text">
+        <h2>Что посмотреть вместо</h2>
+        <ul>
+          <li><a href="/card-of-the-day/">Карта дня</a></li>
+          <li><a href="/moon-sign/">Знак Луны по дате рождения</a></li>
+          <li><a href="/venus/">Венера по дате рождения</a></li>
+          <li><a href="/life-line/">Линия жизни</a></li>
+          <li><a href="/moon-calendar/">Лунный календарь</a></li>
+        </ul>
+      </section>
+    </div>
+  </main>
+  <Footer />
+</MainLayout>

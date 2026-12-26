@@ -1,0 +1,180 @@
+---
+import '../styles/calc.css';
+import MainLayout from '../layouts/MainLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { venusSigns } from '../data/venusSigns';
+import { moonSigns } from '../data/moonSigns';
+import { YEAR_FROM, YEAR_TO } from '../scripts/moonSign';
+
+const months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+const signs = venusSigns.map((v, i) => ({ slug: v.slug, name: v.name, prep: v.prep, img: v.img, ...moonSigns[i] }));
+
+const faqItems = [
+  { question: 'Как узнать знак Луны по дате рождения?', answer: 'Введите дату в калькулятор. Если в этот день Луна оставалась в одном знаке, вы сразу увидите ответ. Если переходила из знака в знак, калькулятор назовёт время перехода и оба знака.' },
+  { question: 'Нужно ли знать время рождения?', answer: 'Часто хватает даты. Луна меняет знак примерно раз в два с половиной дня, и время нужно, только если переход выпал на ваш день рождения.' },
+  { question: 'Чем лунный знак отличается от знака зодиака?', answer: 'Знак зодиака определяют по Солнцу, он говорит о характере и целях. Лунный знак определяют по Луне, он говорит о чувствах, привычках и о том, что вас успокаивает.' },
+  { question: 'Лунный знак и лунный день рождения — это одно и то же?', answer: 'Нет. Лунный день рождения считают от новолуния, их около тридцати. Лунных знаков двенадцать, по знакам зодиака.' },
+  { question: 'Почему другой сайт показывает другой знак Луны?', answer: 'Чаще всего дело в часовом поясе или времени рождения. Ещё бывает ведическая астрология: в ней другой зодиак, и знак обычно сдвигается на один назад.' },
+];
+---
+
+<MainLayout
+  title="Знак Луны по дате рождения: калькулятор онлайн | Celestea"
+  description="Узнайте, в каком знаке ваша Луна: бесплатный калькулятор по дате рождения. Что вас успокаивает и обижает, как вы любите, и карточка для сторис."
+  breadcrumbs={[{ name: 'Главная', url: '/' }, { name: 'Знак Луны по дате рождения', url: '/moon-sign/' }]}
+  faqItems={faqItems}
+>
+  <Header />
+  <main class="calc">
+    <div class="container">
+      <header class="calc__head">
+        <p class="pre-title">Калькулятор</p>
+        <h1 class="h1">Знак Луны по дате рождения</h1>
+        <p class="calc__lead">Луна показывает, как вы чувствуете и что вас успокаивает. Введите дату рождения, чтобы узнать её знак.</p>
+      </header>
+
+      <form id="moon-form" class="calc__form ym-hide-content" novalidate>
+        <fieldset>
+          <legend>Дата рождения</legend>
+          <div class="calc__row">
+            <label><span>День</span><select id="v-day" class="ym-disable-keys"><option value="">—</option>{Array.from({ length: 31 }, (_, i) => <option value={i + 1}>{i + 1}</option>)}</select></label>
+            <label><span>Месяц</span><select id="v-month" class="ym-disable-keys"><option value="">—</option>{months.map((m, i) => <option value={i}>{m}</option>)}</select></label>
+            <label><span>Год</span><input id="v-year" class="ym-disable-keys" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1992" /></label>
+          </div>
+        </fieldset>
+        <details class="calc__more">
+          <summary>Знаю время рождения</summary>
+          <div class="calc__row calc__row--two">
+            <label><span>Время</span><input id="v-time" class="ym-disable-keys" type="time" /></label>
+            <label><span>Часовой пояс</span><select id="v-tz">{Array.from({ length: 25 }, (_, i) => i - 12).map((z) => <option value={z} selected={z === 3}>UTC{z >= 0 ? '+' : '−'}{Math.abs(z)}{z === 3 ? ' (Москва)' : ''}</option>)}</select></label>
+          </div>
+        </details>
+        <button type="submit" class="btn btn--primary">Узнать мою Луну</button>
+        <p id="v-error" class="calc__error" role="alert" hidden></p>
+        <p class="calc__privacy">Расчёт идёт в вашем браузере. Дату мы не сохраняем и никуда не отправляем.</p>
+      </form>
+
+      <section id="moon-result" class="calc__result" tabindex="-1" aria-live="polite" hidden></section>
+
+      <section class="calc__text">
+        <h2>Что показывает знак Луны</h2>
+        <p><strong>Лунный знак — это знак зодиака, в котором Луна была в момент вашего рождения.</strong> В астрологии он описывает чувства, привычки и то, какой заботы вы ждёте от близких.</p>
+        <p>Со знаком по дню рождения он совпадает редко. Луна обходит весь зодиак меньше чем за месяц, поэтому у двух Овнов, родившихся с разницей в неделю, лунные знаки разные.</p>
+        <p>Калькулятор работает для дат с {YEAR_FROM} по {YEAR_TO} год, в тропическом зодиаке. Положение Луны — это астрономия, мы сверили его со Swiss Ephemeris. А толкование — традиция, научных подтверждений у него нет.</p>
+      </section>
+
+      <section class="calc__text">
+        <h2>Луна в знаках: таблица</h2>
+        <div class="calc__scroll">
+          <table class="calc__stack">
+            <thead><tr><th>Луна</th><th>Что успокаивает</th><th>Что обижает</th></tr></thead>
+            <tbody>{signs.map((s) => <tr><td><a href={`#${s.slug}`}>{s.prep}</a></td><td>{s.soothe}</td><td>{s.hurt}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="calc__signs">
+        {signs.map((s) => (
+          <article id={s.slug} class="calc-item">
+            <img src={`/assets/img/${s.img}.png`} alt="" width="72" height="72" loading="lazy" />
+            <h2>Луна {s.prep}: {s.nick.toLowerCase()}</h2>
+            <div class="calc-item__body">
+              <h3>Как вы чувствуете</h3><p>{s.feel}</p>
+              <h3>В любви</h3><p>{s.love}</p>
+              <h3>Вопрос себе</h3><p>{s.ask}</p>
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <section class="calc__text">
+        <h2>Часто задаваемые вопросы</h2>
+        {faqItems.map((f) => <div class="calc__faq"><h3>{f.question}</h3><p>{f.answer}</p></div>)}
+        <p>Дальше по теме: <a href="/blog/moon-in-signs-natal-chart/">подробно о Луне в каждом знаке</a>, <a href="/blog/moon-relaxation/">как отдыхать по знаку Луны</a>, <a href="/venus/">Венера по дате рождения</a>, <a href="/love-match/">сравнить две Луны</a>.</p>
+      </section>
+    </div>
+  </main>
+  <Footer />
+</MainLayout>
+
+<script>
+import { venusSigns } from '../data/venusSigns';
+import { moonSigns } from '../data/moonSigns';
+import { cardButton } from '../scripts/storyCard';
+import { moonState } from '../scripts/moon';
+import { moonChange, YEAR_FROM, YEAR_TO } from '../scripts/moonSign';
+
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const form = $<HTMLFormElement>('moon-form');
+const out = $('moon-result');
+const err = $('v-error');
+const HOUR = 3600000;
+
+const el = (tag: string, cls = '', text = '') => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text) n.textContent = text;
+  return n;
+};
+const fail = (msg: string) => { err.textContent = msg; err.hidden = false; out.hidden = true; };
+
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  err.hidden = true;
+  const dayRaw = $<HTMLSelectElement>('v-day').value;
+  const monthRaw = $<HTMLSelectElement>('v-month').value;
+  const yearRaw = $<HTMLInputElement>('v-year').value.trim();
+  if (!dayRaw || !monthRaw || !/^\d{4}$/.test(yearRaw)) return fail('Укажите день, месяц и год рождения, год четырьмя цифрами.');
+  const [d, m, y] = [Number(dayRaw), Number(monthRaw), Number(yearRaw)];
+  const midnight = Date.UTC(y, m, d);
+  if (new Date(midnight).getUTCDate() !== d) return fail('Такой даты нет в календаре. Проверьте день и месяц.');
+  if (y < YEAR_FROM || y > YEAR_TO) return fail(`Калькулятор работает для дат с ${YEAR_FROM} по ${YEAR_TO} год.`);
+
+  let from = midnight - Number($<HTMLSelectElement>('v-tz').value) * HOUR;
+  let to = from + 24 * HOUR - 1;
+  const time = $<HTMLInputElement>('v-time').value;
+  if (time) {
+    const [hh, mm] = time.split(':').map(Number);
+    from = to = from + (hh * 60 + mm) * 60000;
+  }
+  // Запас в 5 минут закрывает погрешность расчёта у самой границы знака
+  const slack = time ? 5 * 60000 : 0;
+  const change = moonChange(from - slack, to + slack);
+  const sign = (t: number) => moonState(t).sign;
+  const signs = change !== null ? [sign(change - 120000), sign(change + 120000)] : [sign(from)];
+  const [a, b] = signs.map((i) => venusSigns[i].prep);
+  const clock = change === null ? '' : new Date(change + Number($<HTMLSelectElement>('v-tz').value) * HOUR).toISOString().slice(11, 16);
+  const note = change === null ? '' : time
+    ? `Вы родились почти в момент смены знака: Луна была ${a}, а потом ${b}. Прочитайте оба описания.`
+    : `В этот день Луна меняла знак: примерно до ${clock} была ${a}, потом ${b}. Укажите время рождения, чтобы узнать точно.`;
+  if (change !== null && !time) form.querySelector('details')!.open = true;
+  render(signs, note);
+});
+
+function render(signs: number[], note: string) {
+  out.replaceChildren();
+  if (note) out.append(el('p', 'calc__note', note));
+  for (const i of signs) {
+    const v = venusSigns[i];
+    const s = moonSigns[i];
+    const card = el('div', 'calc-card');
+    const img = el('img') as HTMLImageElement;
+    img.src = `/assets/img/${v.img}_2x.png`; img.alt = ''; img.width = 140; img.height = 140;
+    card.append(img, el('p', 'pre-title', s.nick), el('h2', '', `Ваша Луна ${v.prep}`), el('p', 'calc-card__quote', s.card));
+    const grid = el('div', 'calc-card__grid');
+    for (const [h, t] of [['Как вы чувствуете', s.feel], ['Что успокаивает', s.soothe], ['Что обижает', s.hurt], ['В любви', s.love], ['Вопрос себе', s.ask]]) {
+      const b = el('div'); b.append(el('h3', '', h), el('p', '', t)); grid.append(b);
+    }
+    card.append(grid);
+    card.append(...cardButton({
+      top: 'Моя Луна', title: v.prep, nick: s.nick, text: s.card,
+      image: `/assets/img/${v.img}_2x.png`, footer: 'Узнать свою: celestea.xyz/moon-sign', fileName: `moon-${v.slug}.png`,
+    }));
+    out.append(card);
+  }
+  out.hidden = false;
+  out.focus({ preventScroll: true });
+  out.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+}
+</script>
