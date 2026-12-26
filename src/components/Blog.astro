@@ -24,8 +24,8 @@ const latestPosts = allPosts
                             <img src={post.data.image || "/assets/img/blog_1.png"} alt={post.data.title} loading="lazy">
                         </a>
                         <div class="blog__item-info">
-                            <h6 class="title">{post.data.title}</h6>
-                            <p class="text">{post.data.description}</p>
+                            <h3 class="blog__item-title"><a href={`/blog/${post.slug}/`}>{post.data.title}</a></h3>
+                            <p class="blog__item-text">{post.data.description}</p>
                             <a href={`/blog/${post.slug}/`} class="btn btn--outlined">Читать дальше</a>
                         </div>
                     </div>
