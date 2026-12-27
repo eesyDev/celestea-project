@@ -86,7 +86,7 @@ slug: "tarot-tower-card"
 
 [Дурак](/blog/tarot-fool-card/) · [Маг](/blog/tarot-magician-card/) · [Верховная Жрица](/blog/tarot-high-priestess-card/) · [Императрица](/blog/tarot-empress-card/) · [Император](/blog/tarot-emperor-card/) · [Иерофант](/blog/tarot-hierophant-card/) · [Влюблённые](/blog/tarot-lovers-card/) · [Колесница](/blog/tarot-chariot-card/) · [Сила](/blog/tarot-strength-card/) · [Отшельник](/blog/tarot-hermit-card/) · [Колесо Фортуны](/blog/tarot-wheel-of-fortune-card/) · [Справедливость](/blog/tarot-justice-card/) · [Повешенный](/blog/tarot-hanged-man-card/) · [Смерть](/blog/tarot-death-card/) · [Умеренность](/blog/tarot-temperance-card/) · [Дьявол](/blog/tarot-devil-card/) · [Звезда](/blog/tarot-star-card/) · [Луна](/blog/tarot-moon-card/) · [Солнце](/blog/tarot-sun-card/) · [Суд](/blog/tarot-judgement-card/) · [Мир](/blog/tarot-world-card/)
 
-Вытянуть карту на сегодня можно на странице [«Карта дня»](/card-of-the-day/). Узнать свои арканы по дате рождения можно в [матрице судьбы](/matrix/).
+Остальные 56 карт собраны в статье о [младших арканах](/blog/tarot-minor-arcana/), а схемы для пары в [раскладе на отношения](/blog/tarot-love-spread/). Вытянуть карту на сегодня можно на странице [«Карта дня»](/card-of-the-day/). Узнать свои арканы по дате рождения можно в [матрице судьбы](/matrix/).
 
 ## Источники
 
