@@ -1,0 +1,247 @@
+---
+import '../styles/calc.css';
+import MainLayout from '../layouts/MainLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { marsSigns } from '../data/marsSigns';
+import { ingresses, retrogrades, signAt, YEAR_FROM, YEAR_TO } from '../scripts/mars';
+
+const MSK = 3 * 3600000;
+const pad = (n: number) => String(n).padStart(2, '0');
+const months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+const msk = (t: number) => new Date(t + MSK);
+const long = (t: number) => { const d = msk(t); return `${d.getUTCDate()} ${months[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+const time = (t: number) => { const d = msk(t); return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`; };
+
+const yearRow = (y: number) => ({
+  year: y,
+  start: marsSigns[signAt(Date.UTC(y, 0, 1) - MSK)].name,
+  moves: ingresses.filter((i) => msk(i.t).getUTCFullYear() === y).map((i) => {
+    const d = msk(i.t);
+    return `${pad(d.getUTCDate())}.${pad(d.getUTCMonth() + 1)} ${marsSigns[i.sign].name}`;
+  }),
+});
+const decades = [1960, 1970, 1980, 1990, 2000].map((from) => ({
+  from, rows: Array.from({ length: 10 }, (_, i) => yearRow(from + i)),
+}));
+const y2027 = ingresses.filter((i) => msk(i.t).getUTCFullYear() === 2027);
+const retro = retrogrades.filter((r) => r.from > Date.UTC(2020, 0, 1) && r.to < Date.UTC(2034, 0, 1));
+
+const faqItems = [
+  { question: 'Как узнать свой Марс по дате рождения?', answer: 'Введите дату рождения в калькулятор: он покажет, в каком знаке зодиака был Марс в этот день. Время понадобится, только если в этот день планета меняла знак, а это бывает примерно один день из пятидесяти.' },
+  { question: 'За что отвечает Марс в натальной карте?', answer: 'По традиции за действие, злость, желание и умение постоять за себя. У женщин по Марсу ещё смотрят, какие мужчины притягивают.' },
+  { question: 'Сколько Марс находится в одном знаке?', answer: 'Обычно около полутора месяцев. В год ретрограда он может застрять в одном знаке на семь с лишним месяцев.' },
+  { question: 'В каких знаках Марс сильный, а в каких слабый?', answer: 'Традиция считает его сильным в Овне, Скорпионе и Козероге, слабым в Весах, Тельце и Раке. Слабый Марс действует мягче и в обход, ничего плохого в этом нет.' },
+  { question: 'Когда Марс ретроградный в 2027 году?', answer: 'С 10 января по 1 апреля 2027 года, в Деве и Льве. Следующий ретроград пройдёт с 14 февраля по 5 мая 2029 года.' },
+  { question: 'Что значит родиться при ретроградном Марсе?', answer: 'По традиции такой человек злится не сразу и сначала спорит с собой. Марс ретрограден чуть меньше 10% времени.' },
+];
+---
+
+<MainLayout
+  title="Марс по дате рождения: калькулятор онлайн | Celestea"
+  description="Узнайте, в каком знаке ваш Марс: как вы злитесь, добиваетесь своего и какие мужчины вам нравятся. Бесплатный калькулятор, 12 знаков и таблица по годам."
+  breadcrumbs={[{ name: 'Главная', url: '/' }, { name: 'Марс по дате рождения', url: '/mars/' }]}
+  faqItems={faqItems}
+>
+  <Header />
+  <main class="calc">
+    <div class="container">
+      <header class="calc__head">
+        <p class="pre-title">Калькулятор</p>
+        <h1 class="h1">Марс по дате рождения</h1>
+        <p class="calc__lead">Марс в гороскопе показывает, как вы злитесь, как добиваетесь своего и кто вас притягивает. Введите дату рождения, чтобы узнать его знак.</p>
+      </header>
+
+      <form id="mars-form" class="calc__form ym-hide-content" novalidate>
+        <fieldset>
+          <legend>Дата рождения</legend>
+          <div class="calc__row">
+            <label><span>День</span><select id="m-day" class="ym-disable-keys"><option value="">—</option>{Array.from({ length: 31 }, (_, i) => <option value={i + 1}>{i + 1}</option>)}</select></label>
+            <label><span>Месяц</span><select id="m-month" class="ym-disable-keys"><option value="">—</option>{months.map((m, i) => <option value={i}>{m}</option>)}</select></label>
+            <label><span>Год</span><input id="m-year" class="ym-disable-keys" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1992" /></label>
+          </div>
+        </fieldset>
+        <details class="calc__more">
+          <summary>Знаю время рождения</summary>
+          <div class="calc__row calc__row--two">
+            <label><span>Время</span><input id="m-time" class="ym-disable-keys" type="time" /></label>
+            <label><span>Часовой пояс</span><select id="m-tz">{Array.from({ length: 25 }, (_, i) => i - 12).map((z) => <option value={z} selected={z === 3}>UTC{z >= 0 ? '+' : '−'}{Math.abs(z)}{z === 3 ? ' (Москва)' : ''}</option>)}</select></label>
+          </div>
+        </details>
+        <button type="submit" class="btn btn--primary">Узнать мой Марс</button>
+        <p id="m-error" class="calc__error" role="alert" hidden></p>
+        <p class="calc__privacy">Расчёт идёт в вашем браузере. Дату мы не сохраняем и никуда не отправляем.</p>
+      </form>
+
+      <section id="mars-result" class="calc__result" tabindex="-1" aria-live="polite" hidden></section>
+
+      <section class="calc__text">
+        <h2>Как работает калькулятор</h2>
+        <p>Мы заранее рассчитали моменты, когда Марс переходил из знака в знак, с {YEAR_FROM} по {YEAR_TO} год, и сверили положения планеты на девять контрольных дат с <a href="https://ssd.jpl.nasa.gov/horizons/" rel="noopener">эфемеридами NASA JPL Horizons</a>. Используется тропический зодиак, как в западной астрологии.</p>
+        <p>Положение планеты — это астрономия. А вот значение знаков — уже астрологическая традиция: повод посмотреть на себя со стороны и иногда посмеяться.</p>
+      </section>
+
+      <section class="calc__text">
+        <h2>Марс в знаках зодиака: таблица</h2>
+        <div class="calc__scroll">
+          <table class="calc__stack">
+            <thead><tr><th>Марс</th><th>Образ</th><th>Как вы злитесь</th></tr></thead>
+            <tbody>{marsSigns.map((s) => <tr><td><a href={`#${s.slug}`}>{s.prep}</a></td><td>{s.nick}</td><td>{s.anger.split('. ')[0].replace(/\.$/, '')}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="calc__signs">
+        {marsSigns.map((s) => (
+          <article id={s.slug} class="calc-item" data-sign={s.slug}>
+            <img src={`/assets/img/${s.img}.png`} alt="" width="72" height="72" loading="lazy" />
+            <h2>Марс {s.prep}: {s.nick.toLowerCase()}</h2>
+            <div class="calc-item__body">
+              <h3>Как вы злитесь</h3><p>{s.anger}</p>
+              <h3>Как добиваетесь своего</h3><p>{s.goal}</p>
+              <h3>Влечение</h3><p>{s.love}</p>
+              <h3>Какие мужчины нравятся</h3><p>{s.men}</p>
+              <h3>Как выпустить пар</h3><p>{s.steam}</p>
+              <h3>Совет</h3><p>{s.tip}</p>
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <section class="calc__text">
+        <h2>Марс и Венера: в чём разница</h2>
+        <p><a href="/venus/">Венера</a> отвечает за то, что вам приятно, Марс за то, ради чего вы встанете с дивана. Венера выбирает платье, Марс едет за ним через весь город за двадцать минут до закрытия.</p>
+        <p>В старой традиции Венеру в карте мужчины связывали с тем, какие женщины ему нравятся, а Марс в карте женщины с тем, какие мужчины нравятся ей. Если вас тянет к женщинам или ко всем сразу, читайте пункт «Какие мужчины нравятся» просто как описание характера.</p>
+        <p>Злость у всех знаков нормальная, а вот бить, пугать и унижать никакой Марс не заставляет. Это выбор человека.</p>
+      </section>
+
+      <section class="calc__text">
+        <h2>Марс в 2027 году: по знакам</h2>
+        <p>Год Марс начинает {marsSigns[signAt(Date.UTC(2027, 0, 1) - MSK)].prep}, 10 января разворачивается назад и до 1 апреля идёт ретроградно. Время московское.</p>
+        <div class="calc__scroll">
+          <table>
+            <thead><tr><th>Дата</th><th>Время</th><th>Марс переходит</th></tr></thead>
+            <tbody>{y2027.map((i) => <tr><td>{long(i.t)}</td><td>{time(i.t)}</td><td>в знак {marsSigns[i.sign].name}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="calc__text">
+        <h2>Ретроградный Марс: даты по годам</h2>
+        <div class="calc__scroll">
+          <table>
+            <thead><tr><th>Начало</th><th>Конец</th><th>Знак</th></tr></thead>
+            <tbody>{retro.map((r) => { const a = marsSigns[signAt(r.from)].name; const b = marsSigns[signAt(r.to)].name; return <tr><td>{long(r.from)}</td><td>{long(r.to)}</td><td>{a === b ? a : `${a} → ${b}`}</td></tr>; })}</tbody>
+          </table>
+        </div>
+        <p>Что делать этой зимой, читайте в статье <a href="/blog/mars-retrograde-2027/">«Ретроградный Марс 2027»</a>.</p>
+      </section>
+
+      <section class="calc__text">
+        <h2>Таблица Марса по годам рождения</h2>
+        <p>Даты перехода в новый знак по московскому времени (UTC+3). До первой даты в строке Марс стоит в знаке из колонки «1 января».</p>
+        {decades.map((d) => (
+          <details class="calc__decade">
+            <summary>{d.from}–{d.from + 9}</summary>
+            <div class="calc__scroll">
+              <table>
+                <thead><tr><th>Год</th><th>1 января</th><th>Переходы</th></tr></thead>
+                <tbody>{d.rows.map((r) => <tr><td>{r.year}</td><td>{r.start}</td><td>{r.moves.join(', ')}</td></tr>)}</tbody>
+              </table>
+            </div>
+          </details>
+        ))}
+      </section>
+
+      <section class="calc__text">
+        <h2>Часто задаваемые вопросы</h2>
+        {faqItems.map((f) => <div class="calc__faq"><h3>{f.question}</h3><p>{f.answer}</p></div>)}
+        <p>Дальше по теме: <a href="/blog/mars-in-signs/">Марс в знаках у женщин и у мужчин</a>, <a href="/venus/">Венера по дате рождения</a>, <a href="/moon-sign/">знак Луны</a>, <a href="/ascendant/">асцендент</a>, <a href="/lilith/">Лилит</a>, <a href="/love-match/">совместимость по датам рождения</a>.</p>
+      </section>
+    </div>
+  </main>
+  <Footer />
+</MainLayout>
+
+<script>
+import { marsSigns } from '../data/marsSigns';
+import { cardButton } from '../scripts/storyCard';
+import { ingresses, signAt, isRetrograde, YEAR_FROM, YEAR_TO } from '../scripts/mars';
+
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const form = $<HTMLFormElement>('mars-form');
+const out = $('mars-result');
+const err = $('m-error');
+const HOUR = 3600000;
+
+const el = (tag: string, cls = '', text = '') => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text) n.textContent = text;
+  return n;
+};
+const fail = (msg: string) => { err.textContent = msg; err.hidden = false; out.hidden = true; };
+
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  err.hidden = true;
+  const dayRaw = $<HTMLSelectElement>('m-day').value;
+  const monthRaw = $<HTMLSelectElement>('m-month').value;
+  const yearRaw = $<HTMLInputElement>('m-year').value.trim();
+  if (!dayRaw || !monthRaw || !/^\d{4}$/.test(yearRaw)) return fail('Укажите день, месяц и год рождения, год четырьмя цифрами.');
+  const [d, m, y] = [Number(dayRaw), Number(monthRaw), Number(yearRaw)];
+  const midnight = Date.UTC(y, m, d);
+  if (new Date(midnight).getUTCDate() !== d) return fail('Такой даты нет в календаре. Проверьте день и месяц.');
+  if (y < YEAR_FROM || y > YEAR_TO) return fail(`Калькулятор работает для дат с ${YEAR_FROM} по ${YEAR_TO} год.`);
+
+  const tz = Number($<HTMLSelectElement>('m-tz').value) * HOUR;
+  const time = $<HTMLInputElement>('m-time').value;
+  let from = midnight - tz;
+  let to = from + 24 * HOUR - 1;
+  if (time) {
+    const [hh, mm] = time.split(':').map(Number);
+    from = to = from + (hh * 60 + mm) * 60000;
+  }
+  const change = ingresses.find((i) => i.t > from && i.t <= to);
+  // С точным временем предупреждаем о границе: летнее время и поясные сдвиги могут дать ошибку в час
+  const near = time ? ingresses.find((i) => Math.abs(i.t - from) < 1.5 * HOUR) : undefined;
+  const signs = change ? [signAt(from), signAt(to)] : [signAt(from)];
+
+  let note = '';
+  if (change) {
+    const t = new Date(change.t + tz);
+    const hm = `${String(t.getUTCHours()).padStart(2, '0')}:${String(t.getUTCMinutes()).padStart(2, '0')}`;
+    note = `В этот день Марс сменил знак: до ${hm} он был ${marsSigns[signs[0]].prep}, после — ${marsSigns[signs[1]].prep}. Время указано для выбранного часового пояса. Укажите время рождения, чтобы узнать точно.`;
+    form.querySelector('details')!.open = true;
+  } else if (near) {
+    note = 'Вы родились почти в момент смены знака. Если в месте рождения действовало летнее время, результат может сдвинуться: прочитайте и соседний знак.';
+  }
+  render(signs, note, isRetrograde((from + to) / 2));
+});
+
+function render(signs: number[], note: string, retro: boolean) {
+  out.replaceChildren();
+  if (note) out.append(el('p', 'calc__note', note));
+  for (const i of signs) {
+    const s = marsSigns[i];
+    const card = el('div', 'calc-card');
+    const img = el('img') as HTMLImageElement;
+    img.src = `/assets/img/${s.img}_2x.png`; img.alt = ''; img.width = 140; img.height = 140;
+    card.append(img, el('p', 'pre-title', s.nick), el('h2', '', `Ваш Марс ${s.prep}`), el('p', 'calc-card__quote', s.card));
+    const grid = el('div', 'calc-card__grid');
+    for (const [h, t] of [['Как вы злитесь', s.anger], ['Как добиваетесь своего', s.goal], ['Влечение', s.love], ['Какие мужчины нравятся', s.men], ['Как выпустить пар', s.steam], ['Совет', s.tip]]) {
+      const b = el('div'); b.append(el('h3', '', h), el('p', '', t)); grid.append(b);
+    }
+    card.append(grid);
+    card.append(...cardButton({
+      top: 'Мой Марс', title: s.prep, nick: s.nick, text: s.card,
+      image: `/assets/img/${s.img}_2x.png`, footer: 'Узнать свой: celestea.xyz/mars', fileName: `mars-${s.slug}.png`,
+    }));
+    out.append(card);
+  }
+  if (retro) out.append(el('p', 'calc__note', 'Марс в этот день был ретроградным. По традиции такой человек злится не сразу: сначала спорит с собой и только потом с остальными.'));
+  out.hidden = false;
+  out.focus({ preventScroll: true });
+  out.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+}
+</script>
