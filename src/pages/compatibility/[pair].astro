@@ -6,6 +6,7 @@ import compatibilityData from '../../data/compatibility.json';
 import zodiacs from '../../data/zodiacs.json';
 import { compatFacts } from '../../data/compatFacts';
 import details from '../../data/compatDetails.json';
+import { compatDeep } from '../../data/compatDeep';
 
 export async function getStaticPaths() {
   const paths = [];
@@ -53,6 +54,7 @@ const otherPairs = [
 ].filter((s, i, arr) => arr.findIndex((x) => x.slug === s.slug) === i);
 
 const more = (details as Record<string, { fight: string; peace: string; date: string }>)[data.pair];
+const deep = compatDeep[data.pair];
 const same = data.sign1 === data.sign2;
 const verdict = ['', 'Очень трудная пара.', 'Трудная пара: понадобятся терпение и желание обоих.', 'Могут быть счастливы, если оба готовы договариваться.', 'Хорошая пара.', 'Одна из самых гармоничных пар зодиака.'][data.score_love];
 const twins: Record<string, string> = {
@@ -65,8 +67,9 @@ const renderStars = (score: number) => '★'.repeat(score) + '☆'.repeat(5 - sc
 ---
 
 <MainLayout
-  title={data.seo_title}
-  description={data.seo_desc}
+  title={deep?.title ?? data.seo_title}
+  description={deep?.desc ?? data.seo_desc}
+  faqItems={deep?.faq}
   breadcrumbs={[
     { name: 'Главная', url: '/' },
     { name: 'Совместимость', url: '/compatibility/' },
@@ -106,7 +109,7 @@ const renderStars = (score: number) => '★'.repeat(score) + '☆'.repeat(5 - sc
       <h1 class="compat-title">Совместимость: {data.sign1_name} и {data.sign2_name}</h1>
 
       <p class="compat-summary"><strong>{names}: совместимость в любви {data.score_love} из 5. {verdict}</strong></p>
-      <p class="compat-summary">{data.summary}</p>
+      <p class="compat-summary">{deep?.summary ?? data.summary}</p>
 
       <!-- Оценки -->
       <div class="compat-scores">
@@ -150,8 +153,29 @@ const renderStars = (score: number) => '★'.repeat(score) + '☆'.repeat(5 - sc
       <div class="compat-details">
         <section class="compat-section">
           <h2>Любовь и отношения</h2>
-          <p>{data.love}</p>
+          <p>{deep?.love ?? data.love}</p>
         </section>
+
+        {deep && (
+          <>
+            <section class="compat-section">
+              <h2>Женщина {data.sign1_name} и мужчина {data.sign2_name}</h2>
+              <p>{deep.she1}</p>
+            </section>
+            <section class="compat-section">
+              <h2>Женщина {data.sign2_name} и мужчина {data.sign1_name}</h2>
+              <p>{deep.she2}</p>
+            </section>
+            <section class="compat-section">
+              <h2>Близость</h2>
+              <p>{deep.close}</p>
+            </section>
+            <section class="compat-section">
+              <h2>Быт и деньги</h2>
+              <p>{deep.home}</p>
+            </section>
+          </>
+        )}
 
         <section class="compat-section">
           <h2>Из-за чего ссорятся</h2>
@@ -162,6 +186,13 @@ const renderStars = (score: number) => '★'.repeat(score) + '☆'.repeat(5 - sc
           <h2>Как помириться</h2>
           <p>{more.peace}</p>
         </section>
+
+        {deep && (
+          <section class="compat-section">
+            <h2>Брак и что будет через десять лет</h2>
+            <p>{deep.future}</p>
+          </section>
+        )}
 
         <section class="compat-section">
           <h2>Идея для свидания</h2>
@@ -180,8 +211,23 @@ const renderStars = (score: number) => '★'.repeat(score) + '☆'.repeat(5 - sc
 
         <section class="compat-section compat-tips">
           <h2>Советы паре</h2>
-          <p>{data.tips}</p>
+          <p>{deep?.tips ?? data.tips}</p>
         </section>
+
+        {deep?.couple && (
+          <section class="compat-section">
+            <h2>Известная пара: {deep.couple.names}</h2>
+            <p>{deep.couple.text}</p>
+          </section>
+        )}
+
+        {deep && (
+          <section class="compat-section compat-faq">
+            <h2>Часто задаваемые вопросы</h2>
+            {deep.faq.map((f) => <><h3>{f.question}</h3><p>{f.answer}</p></>)}
+            <p>Солнечный знак описывает человека крупными мазками. Точнее покажут <a href="/love-match/">совместимость по датам рождения</a>, <a href="/venus/">Венера</a> и <a href="/mars/">Марс</a> каждого из вас.</p>
+          </section>
+        )}
       </div>
 
       <!-- Другие пары -->
@@ -235,6 +281,9 @@ const renderStars = (score: number) => '★'.repeat(score) + '☆'.repeat(5 - sc
 .compat-facts dd strong { display: inline-block; }
 .compat-facts dd strong::first-letter { text-transform: uppercase; }
 .compat-facts .compat-note { font-size: 0.875rem; margin-top: 18px; opacity: 0.75; }
+.compat-faq h3 { font-family: var(--font-family); font-size: 1.0625rem; font-weight: 600; margin: 18px 0 4px; }
+.compat-faq h3 + p + p { margin-top: 18px; }
+.compat-faq a { text-decoration: underline; text-underline-offset: 3px; }
 .compat-more ul { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0; }
 .compat-more a { display: block; padding: 6px 12px; border: 1px solid var(--gold); color: inherit; text-decoration: none; font-size: 0.875rem; }
 .compat-more a:hover { background: var(--light-gold); }
