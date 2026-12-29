@@ -1,3 +1,5 @@
+import { compatDeep2 } from './compatDeep2';
+
 export interface CompatDeep {
   title: string; desc: string; summary: string; love: string; tips: string;
   she1: string; she2: string; close: string; home: string; future: string;
@@ -8,6 +10,7 @@ export interface CompatDeep {
 // Большие разборы. Остальные пары показываются в коротком виде.
 // she1: женщина первого знака и мужчина второго; she2: наоборот
 export const compatDeep: Record<string, CompatDeep> = {
+  ...compatDeep2,
   'aries-libra': {
     title: 'Овен и Весы: совместимость женщины и мужчины в любви и браке',
     desc: 'Овен и Весы: 4 из 5 в любви. Женщина Овен и мужчина Весы, женщина Весы и мужчина Овен, близость, быт и деньги, брак и частые вопросы.',
