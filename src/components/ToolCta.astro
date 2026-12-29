@@ -24,13 +24,13 @@ const bySlug: [RegExp, Tool][] = [
   [/lilith|12th-house/, 'lilith'],
   [/ascendant|descendant|2nd-house|7th-house|natal-chart-houses/, 'ascendant'],
   [/^mars-|^aries-|^scorpio-/, 'mars'],
-  [/privorot|valentine/, 'love-match'],
+  [/privorot|valentine|will-he-come-back/, 'love-match'],
   [/moon-in-signs|moon-relaxation/, 'moon-sign'],
   [/personal-year|destiny-number|saturn-askiza|fire-goat|fire-horse/, 'personal-year'],
   [/moon-cycle|hair-growth|astrology-calendar/, 'moon-calendar'],
 ];
 const byCategory: Record<string, Tool> = {
-  tarot: 'card-of-the-day', demons: 'goddess-test', myths: 'goddess-test', rituals: 'moon-calendar',
+  esoterics: 'card-of-the-day', tarot: 'card-of-the-day', demons: 'goddess-test', myths: 'goddess-test', rituals: 'moon-calendar',
   karma: 'matrix', horoscope: 'venus', planets: 'venus', money: 'venus',
 };
 const key = bySlug.find(([re]) => re.test(slug))?.[1] ?? byCategory[category] ?? 'card-of-the-day';
