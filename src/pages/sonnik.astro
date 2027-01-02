@@ -1,0 +1,186 @@
+---
+import '../styles/calc.css';
+import MainLayout from '../layouts/MainLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { DREAMS, DREAM_GROUPS } from '../data/dreams';
+
+const list = [...DREAMS].sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+const popular = ['zuby', 'zmeya', 'byvshiy', 'voda', 'beremennost', 'umershie', 'ryba', 'izmena'];
+const byId = Object.fromEntries(DREAMS.map((d) => [d.id, d]));
+
+const faqItems = [
+  { question: 'Как пользоваться сонником?', answer: 'Найдите главный образ сна и сравните толкование с тем, что вы чувствовали. Одна и та же вода пугает одну женщину и успокаивает другую, поэтому чувство важнее картинки.' },
+  { question: 'Почему Миллер здесь отличается от других сонников?', answer: 'Потому что здесь он сверен с английским текстом 1901 года. В русских пересказах встречаются толкования, которых в его книге нет: например, он ничего не писал о бывших и о тараканах.' },
+  { question: 'Сбываются ли сны?', answer: 'Научных подтверждений, что сны предсказывают события, нет. Зато они хорошо показывают, что вас сейчас занимает.' },
+  { question: 'Правда ли, что сны с четверга на пятницу вещие?', answer: 'Это старое народное поверье. Проверить его легко: записывайте сны месяц и посмотрите, что совпало.' },
+  { question: 'Почему я не помню свои сны?', answer: 'Чаще всего сон забывается в первые минуты после пробуждения. Помогает полежать с закрытыми глазами и сразу записать хотя бы три слова.' },
+  { question: 'Что делать, если кошмар повторяется?', answer: 'Запишите его и придумайте другой конец, а перед сном представьте новую версию. Если кошмары мешают спать или связаны с пережитой бедой, обратитесь к врачу или психологу.' },
+];
+const terms = JSON.stringify({
+  '@context': 'https://schema.org', '@type': 'DefinedTermSet', name: 'Сонник', url: 'https://celestea.xyz/sonnik/', inLanguage: 'ru',
+  hasDefinedTerm: list.map((d) => ({ '@type': 'DefinedTerm', name: `К чему снится: ${d.name.toLowerCase()}`, description: d.now, url: `https://celestea.xyz/sonnik/#${d.id}` })),
+});
+---
+
+<MainLayout
+  title="Сонник: толкование снов с настоящим Миллером | Celestea"
+  description={`Сонник онлайн: ${DREAMS.length} образ с поиском. Современное толкование снов, народные приметы и Миллер, сверенный с английским оригиналом 1901 года.`}
+  breadcrumbs={[{ name: 'Главная', url: '/' }, { name: 'Сонник', url: '/sonnik/' }]}
+  faqItems={faqItems}
+>
+  <Header />
+  <main class="calc">
+    <div class="container">
+      <header class="calc__head">
+        <p class="pre-title">Толкование снов</p>
+        <h1 class="h1">Сонник</h1>
+        <p class="calc__lead">Что вам сегодня снилось? Напишите одним словом или как запомнили.</p>
+      </header>
+
+      <form id="sn-form" class="sn-search" role="search">
+        <label for="sn-q" class="sn-hidden">Что снилось</label>
+        <input id="sn-q" type="search" placeholder="Например: мутная вода" autocomplete="off" enterkeyhint="search" />
+      </form>
+      <p class="sn-popular">Часто ищут: {popular.map((id) => <a href={`#${id}`}>{byId[id].name.toLowerCase()}</a>)}</p>
+
+      <div class="sn-groups" role="group" aria-label="Темы">
+        <button type="button" data-group="" aria-pressed="true">Все</button>
+        {Object.entries(DREAM_GROUPS).map(([k, v]) => <button type="button" data-group={k} aria-pressed="false">{v}</button>)}
+      </div>
+      <p id="sn-status" class="sn-status" role="status"></p>
+
+      <div id="sn-list" class="sn-list">
+        {list.map((d) => (
+          <details id={d.id} class="sn" data-name={d.name} data-words={d.words} data-group={d.group}>
+            <summary><h2>{d.name}</h2><span>{d.now}</span></summary>
+            <div class="sn__body">
+              <p><b>Миллер, 1901.</b> {d.miller}</p>
+              {d.folk && <p><b>В народе.</b> {d.folk}</p>}
+              <p><b>Спросите себя.</b> {d.ask}</p>
+              {d.article && <a href={`/blog/${d.article}/`}>Подробная статья</a>}
+            </div>
+          </details>
+        ))}
+      </div>
+
+      <section class="calc__text">
+        <h2>Как читать свой сон</h2>
+        <p><strong>Сонник даёт подсказку, а главное в сне знаете только вы: что вы в нём чувствовали.</strong> Змея, которой вы любовались, и змея, от которой бежали, снятся о разном.</p>
+        <ol class="sn-steps">
+          <li>Запишите сон сразу, хотя бы тремя словами.</li>
+          <li>Выберите один образ, самый яркий.</li>
+          <li>Назовите чувство: страх, радость, стыд, тоска.</li>
+          <li>Вспомните, где наяву вы чувствовали то же самое.</li>
+        </ol>
+      </section>
+
+      <section class="calc__text">
+        <h2>Откуда толкования</h2>
+        <p>Первая строчка у каждого образа написана современным языком, в духе психологии. Это способ подумать о себе, предсказаний здесь нет.</p>
+        <p>Миллер сверен с английским изданием «Ten Thousand Dreams Interpreted» 1901 года, <a href="https://www.gutenberg.org/ebooks/926">оно лежит в открытом доступе</a>. Пересказ короткий: выбраны одна-две главные строчки. Местами он суров к незамужним и к кошкам, таким уж было его время.</p>
+        <p>«В народе» означает приметы, которые передают из уст в уста. Многие держатся на созвучии: лошадь и ложь, кровь и кровная родня.</p>
+      </section>
+
+      <section class="calc__text">
+        <h2>Подробно о самых частых снах</h2>
+        <ul class="sn-links">
+          <li><a href="/blog/dream-about-ex/">К чему снится бывший</a></li>
+          <li><a href="/blog/dream-about-cheating/">К чему снится измена</a></li>
+          <li><a href="/blog/dream-about-pregnancy/">К чему снится беременность</a></li>
+          <li><a href="/blog/dream-about-teeth/">К чему снится, что выпадают зубы</a></li>
+        </ul>
+        <p>После сонника загляните в <a href="/moon-calendar/">лунный календарь</a> или вытяните <a href="/card-of-the-day/">карту дня</a>.</p>
+      </section>
+
+      <section class="calc__text">
+        <h2>Частые вопросы</h2>
+        {faqItems.map((f) => <div class="calc__faq"><h3>{f.question}</h3><p>{f.answer}</p></div>)}
+      </section>
+    </div>
+  </main>
+  <script type="application/ld+json" is:inline set:html={terms} />
+  <Footer />
+</MainLayout>
+
+<script>
+import { score, tokens } from '../data/dreamSearch';
+
+const input = document.getElementById('sn-q') as HTMLInputElement;
+const list = document.getElementById('sn-list')!;
+const status = document.getElementById('sn-status')!;
+const items = [...list.querySelectorAll<HTMLDetailsElement>('.sn')];
+const buttons = [...document.querySelectorAll<HTMLButtonElement>('.sn-groups button')];
+let group = '';
+
+function setGroup(g: string) {
+  group = g;
+  buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.group === g)));
+}
+function render() {
+  const q = input.value;
+  const active = tokens(q).length > 0;
+  const rated = items.map((el) => ({ el, s: active ? score(q, el.dataset.name!, el.dataset.words!) : 1 }));
+  let shown = 0;
+  rated.forEach(({ el, s }) => { el.hidden = !(s > 0 && (active || !group || el.dataset.group === group)); if (!el.hidden) shown++; });
+  // При поиске лучшие совпадения сверху, без него снова по алфавиту
+  const order = active ? [...rated].sort((a, b) => b.s - a.s) : rated;
+  order.forEach(({ el }) => list.append(el));
+  items.forEach((el) => { el.open = false; });
+  if (active && shown) order[0].el.open = true;
+  status.textContent = !active ? '' : shown
+    ? `Нашлось: ${shown}`
+    : 'Такого образа пока нет. Попробуйте слово попроще или спросите себя, что вы во сне чувствовали и где это чувство есть наяву.';
+}
+function openHash() {
+  const el = items.find((x) => x.id === decodeURIComponent(location.hash.slice(1)));
+  if (!el) return;
+  input.value = ''; setGroup(''); render();
+  el.open = true;
+  el.scrollIntoView({ block: 'start' });
+}
+input.addEventListener('input', () => { if (group) setGroup(''); render(); });
+document.getElementById('sn-form')!.addEventListener('submit', (e) => {
+  e.preventDefault(); input.blur();
+  items.find((el) => el.open)?.scrollIntoView({ block: 'nearest' });
+});
+buttons.forEach((b) => b.addEventListener('click', () => { input.value = ''; setGroup(b.dataset.group!); render(); }));
+document.querySelectorAll<HTMLAnchorElement>('.sn-popular a').forEach((a) => a.addEventListener('click', () => { if (a.hash === location.hash) openHash(); }));
+addEventListener('hashchange', openHash);
+openHash();
+</script>
+
+<style>
+.sn-hidden { position: absolute; clip-path: inset(50%); }
+.sn-search { max-width: 560px; margin: 0 auto; }
+.sn-search input { width: 100%; height: 56px; padding: 0 22px; font: inherit; font-size: 1.0625rem; color: inherit; background: var(--white); border: 1px solid var(--gold); border-radius: 28px; }
+.sn-search input:focus-visible, .sn-groups button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+.sn-popular { max-width: 680px; margin: 14px auto 0; text-align: center; font-size: 0.9375rem; }
+.sn-popular a { display: inline-block; margin: 0 5px; padding: 3px 0; color: #7d6633; text-decoration: underline; text-underline-offset: 3px; }
+.sn-groups { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 26px 0 0; }
+.sn-groups button { padding: 8px 13px; font: inherit; font-size: 0.9375rem; color: inherit; background: transparent; border: 1px solid var(--gold); border-radius: 20px; cursor: pointer; }
+.sn-groups button[aria-pressed='true'] { background: #7d6633; border-color: #7d6633; color: #fff; }
+.sn-status { max-width: 560px; margin: 18px auto; text-align: center; }
+.sn-status:empty { margin: 12px 0; }
+.sn-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.sn-list:has(.sn[open]) { align-items: start; }
+.sn { background: var(--white); border-radius: 16px; scroll-margin-top: 20px; }
+.calc .sn summary { position: relative; display: block; padding: 18px 48px 18px 20px; color: inherit; list-style: none; border-radius: 16px; }
+.sn summary::-webkit-details-marker { display: none; }
+.sn summary::after { content: ''; position: absolute; right: 22px; top: 28px; width: 9px; height: 9px; border: solid var(--gold); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s; }
+.sn[open] summary::after { transform: translateY(4px) rotate(225deg); }
+html body .calc .sn h2 { margin: 0 0 4px; font-size: 1.5rem; }
+.sn summary span { display: block; line-height: 1.45; }
+.sn__body { display: grid; gap: 10px; padding: 0 20px 20px; }
+.sn__body b { color: #7d6633; }
+.sn__body a { color: #7d6633; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.sn-steps, .sn-links { display: grid; gap: 6px; margin: 14px 0; padding-left: 22px; }
+.sn-steps { list-style: decimal; }
+.sn-links { list-style: disc; }
+@media (max-width: 760px) {
+  .sn-list { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .sn-groups { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; margin-inline: -16px; padding: 2px 16px 6px; }
+  .sn-groups button { flex: none; }
+}
+@media (prefers-reduced-motion: reduce) { .sn summary::after { transition: none; } }
+</style>
