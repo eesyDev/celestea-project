@@ -5,6 +5,7 @@ const { slug, category } = Astro.props;
 
 const tools = {
   'card-of-the-day': { title: 'Вытяните карту дня', text: 'Одна карта Таро на сегодня: любовь, дела и маленький совет.', btn: 'Вытянуть карту' },
+  sonnik: { title: 'Сонник', text: '71 образ: простое толкование, народная примета и Миллер, сверенный с оригиналом.', btn: 'Найти свой сон' },
   'moon-calendar': { title: 'Какая сегодня Луна', text: 'Фаза и знак Луны на каждый день: для любви, денег, стрижки и отдыха.', btn: 'Открыть календарь' },
   'life-line': { title: 'Ваша линия жизни', text: 'Важные точки вашей жизни по дате рождения: проверьте прошлое и посмотрите, что впереди.', btn: 'Показать мою линию' },
   venus: { title: 'В каком знаке ваша Венера', text: 'Как вы любите, что вас притягивает и какой стиль вам идёт. Нужна только дата рождения.', btn: 'Узнать свою Венеру' },
@@ -24,7 +25,8 @@ const bySlug: [RegExp, Tool][] = [
   [/lilith|12th-house/, 'lilith'],
   [/ascendant|descendant|2nd-house|7th-house|natal-chart-houses/, 'ascendant'],
   [/^mars-|^aries-|^scorpio-/, 'mars'],
-  [/privorot|valentine|will-he-come-back|dream-about-(ex|cheating)/, 'love-match'],
+  [/privorot|valentine|will-he-come-back/, 'love-match'],
+  [/^dream-about-/, 'sonnik'],
   [/moon-in-signs|moon-relaxation/, 'moon-sign'],
   [/personal-year|destiny-number|saturn-askiza|fire-goat|fire-horse/, 'personal-year'],
   [/moon-cycle|hair-growth|astrology-calendar/, 'moon-calendar'],
